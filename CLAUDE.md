@@ -29,11 +29,11 @@ The **canonical skill source is NOT in this repo**. It lives at
 `~/.claude/skills/yusen-invoice-validator/` (SKILL.md, scripts/, references/).
 This repo carries:
 
-- `yusen-invoice-validator.skill` — the packaged zip, **now v1.8.1** and NOT a dead
+- `yusen-invoice-validator.skill` — the packaged zip, **now v1.8.2** and NOT a dead
   artifact: the nightly cloud validator unzips this very file and imports it (see
   Who actually validates, below). Changing validator behaviour in the cloud means
   repackaging and committing this. Superseded zips are kept under
-  `skill-updates/<version>/superseded/` (1.5.0 in v1.6.0/, 1.6.2 in v1.7.0/).
+  `skill-updates/<version>/superseded/` (1.5.0 in v1.6.0/, 1.6.2 in v1.7.0/, 1.8.1 in v1.8.2/).
   v1.7.0 adds `scripts/storage_cbm_check.py` — the storage CBM check, flag only,
   reading the "Warehouse CBM normalized" sheet; not yet wired into a runbook
   (waiting on the sheet link from Anthony, 2026-11-25). v1.8.0 validates against the
