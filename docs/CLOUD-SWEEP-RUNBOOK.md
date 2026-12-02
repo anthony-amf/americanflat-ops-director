@@ -75,6 +75,8 @@ REPO="$(git rev-parse --show-toplevel 2>/dev/null || echo /home/user/americanfla
     grep -q "$fn" /tmp/skill/yusen-invoice-validator/scripts/validate_rate_card.py || \
       { echo "MISSING: $fn"; exit 1; }; \
   done && \
+  grep -q "def saved_backup" /tmp/skill/yusen-invoice-validator/scripts/storage_cbm_check.py && \
+  test -f /tmp/skill/yusen-invoice-validator/scripts/backup_cbm.py && \
   grep '^version' /tmp/skill/yusen-invoice-validator/skill.toml && \
   echo VALIDATOR_OK
 ```
@@ -231,10 +233,73 @@ is the signature to check: if a run finishes and no row shows today's `[AUTO]`
 block, the run did not actually do its job — say so in the summary rather than
 reporting success.
 
+## 5b. Storage CBM check (master-carton CBM, US weekly storage)
+
+Added 2026-12-02 (Anthony). This runs after step 5, on a work list of its own,
+because it judges a different question (did Yusen fill its pallets to the MSA's
+0.87 CBM standard?) and it needs earlier weeks, including settled and paid ones,
+to count consecutive weeks. The basis is **master-carton CBM of the stock Yusen
+billed**, read from the SKU lines on Yusen's storage backup. It never uses the
+"Warehouse CBM normalized" sheet; do not pass `--cbm-file` here.
+
+**1. Work list.** Storage rows that have no master-carton result saved yet:
+
+```sql
+SELECT invoice_number, warehouse, supporting_doc_url, pdf_url
+FROM `americanflat.finance.yusen_invoices`
+WHERE LOWER(type_of_invoice) LIKE '%storage%'
+  AND warehouse IN ('TS East (NJ)', 'TS West (CA)', 'TS South (SC)')
+  AND date >= '2026-10-01'
+  AND NOT REGEXP_CONTAINS(IFNULL(notes, ''), r'(?i)consolidat')
+  AND NOT REGEXP_CONTAINS(IFNULL(validation_report, ''), r"master-carton CBM from Yusen's backup")
+ORDER BY date
+```
+
+Normally that's the three or so storage invoices from the last week. The first
+run after 2026-12-02 also picks up the backlog since October (about 25 rows), once.
+Paid rows are on the list on purpose: their weeks count toward the two-week rule.
+
+**2. Download each backup** into `/tmp/storage-backups/`, the same way as step 3
+(Drive connector `download_file_content`; on a spill, decode with a script and
+never read the base64 into context):
+
+- the supporting doc from `supporting_doc_url` → `/tmp/storage-backups/<invoice>.xlsx`
+  (check the first bytes are `PK`); if there is none,
+- the invoice PDF from `pdf_url` → `/tmp/storage-backups/<invoice>.pdf` (check
+  `%PDF-`). NJ invoice PDFs carry the backup as text pages after page 2. Reuse
+  `/tmp/pdf-cache/<invoice>.pdf` if step 3 already fetched it.
+
+A missing or unreadable backup is not fatal. That invoice is listed as "no readable
+storage backup" and gets nothing written. SC backups are not parsed yet, so SC rows
+always land there for now; name them in the summary rather than chasing them.
+
+**3. Run the check**, dry run first, then write:
+
+```bash
+cd /tmp/skill/yusen-invoice-validator/scripts && \
+  python3 storage_cbm_check.py --backup-dir /tmp/storage-backups --since 2026-10-01 && \
+  python3 storage_cbm_check.py --backup-dir /tmp/storage-backups --since 2026-10-01 --write
+```
+
+`--since 2026-10-01` keeps every week the MSA clause counts (it starts with reports
+dated 2026-10-16). Weeks measured on an earlier night are rebuilt from the
+`[STORAGE CBM]` block saved on their row, so nothing already measured is
+downloaded again. The master-carton figures come from
+`product_data.unit_economics` over BigQuery REST; the script follows page tokens
+(the table is past 5,000 rows).
+
+What it writes: a `[STORAGE CBM]` block via `merge_report`, only when the block
+text changes. Status changes only for a week the MSA cap applies to (below 0.87,
+past the 10-business-day fix window after two consecutive weeks below): that unpaid
+row becomes `disputed`, with (rack pallets − CBM ÷ 0.87) × rate added to its
+variance. Paid rows get the block only. It never touches `paid_at`.
+
 ## 6. Summarize
 
 End with a compact rollup (counts per status, disputed $ found, rows deferred
-to buffer, PDFs unavailable). If a NEW disputed line is found (an invoice not
+to buffer, PDFs unavailable). Add the storage CBM line from step 5b: each
+warehouse's latest master-carton fill, any trigger or cap reached, and the storage
+backups that couldn't be read. If a NEW disputed line is found (an invoice not
 already in `validation-reports/yusen-msa-billing-dispute-2026-08-05.md`),
 say so explicitly in the summary — that's a human follow-up item.
 

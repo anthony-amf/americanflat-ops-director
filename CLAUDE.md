@@ -29,18 +29,19 @@ The **canonical skill source is NOT in this repo**. It lives at
 `~/.claude/skills/yusen-invoice-validator/` (SKILL.md, scripts/, references/).
 This repo carries:
 
-- `yusen-invoice-validator.skill` — the packaged zip, **now v1.9.0** and NOT a dead
+- `yusen-invoice-validator.skill` — the packaged zip, **now v1.9.1** and NOT a dead
   artifact: the nightly cloud validator unzips this very file and imports it (see
   Who actually validates, below). Changing validator behaviour in the cloud means
   repackaging and committing this. Superseded zips are kept under
-  `skill-updates/<version>/superseded/` (1.5.0 in v1.6.0/, 1.6.2 in v1.7.0/, 1.8.1 in v1.8.2/, 1.8.2 in v1.9.0/).
+  `skill-updates/<version>/superseded/` (1.5.0 in v1.6.0/, 1.6.2 in v1.7.0/, 1.8.1 in v1.8.2/, 1.8.2 in v1.9.0/, 1.9.0 in v1.9.1/).
   v1.7.0 added `scripts/storage_cbm_check.py`, the storage CBM check. Since v1.9.0
   its basis is **master-carton CBM of the stock Yusen billed** (`scripts/backup_cbm.py`:
   SKU lines on the charged rack locations of Yusen's storage backup ×
   CBM_per_Master ÷ Quantity_Per_Master_Carton from `product_data.unit_economics`;
   Anthony 2026-12-02). The "Warehouse CBM normalized" sheet is reference only: its
   per-item CBM runs ~16–17% low (wk 10/19: Fontana 0.79 vs 1.07, NJ 0.73 vs 0.92).
-  Not yet wired into a runbook. v1.8.0 validates against the
+  Runs nightly as step 5b of `docs/CLOUD-SWEEP-RUNBOOK.md` (v1.9.1, 2026-12-02); SC
+  storage backups aren't parsed yet. v1.8.0 validates against the
   **final MSA** (text updated 2026-09-29, sent 2026-10-16; PDF + text in
   `rate-cards/us/`) and disputes any invoice line the MSA doesn't name, excludes
   or bills above its rate (`scripts/msa_lines.py`, Anthony 2026-11-25); the final

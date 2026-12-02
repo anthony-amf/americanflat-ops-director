@@ -14,9 +14,8 @@ carton. On master cartons, the weeks checked so far all meet 0.87: Fontana wk 10
 1.07 (761524), NJ wk 10/19 0.92 (761491), NJ wk 10/26 0.91 (761873). So the earlier
 "triggered" dates (NJ/SC 11/23, Fontana 12/01) came from the sheet and don't stand.
 Open:
-1. Wire the check into the nightly: fetch each storage invoice's backup
-   (supporting doc .xlsx or invoice PDF) into a folder and run
-   `storage_cbm_check.py --backup-dir <folder> --write`.
+1. ~~Wire into the nightly~~ — done 2026-12-02 (v1.9.1, runbook step 5b). First run
+   backfills ~26 storage invoices since October; after that ~3 a week.
 2. SC storage backups aren't parsed yet (layout not seen).
 3. Ask John what CBM the sheet uses, and whether its NJ weeks are shifted by one
    (sheet NJ wk 10/19 pallets 3,662 = Yusen's rack pallets for wk 10/26).
