@@ -3,21 +3,23 @@
 *Mirror of the local memory note so cloud sessions see it. BigQuery
 (`finance.yusen_invoices`, `paid_at IS NULL`) is the authoritative ledger;
 this file is the human decision queue. Update or prune as decisions land.*
-*Last updated: 2026-11-25.*
+*Last updated: 2026-12-02.*
 
-## Storage CBM check — waiting on John Nunez (2026-11-25)
+## Storage CBM check — master-carton basis (updated 2026-12-02)
 
-`scripts/storage_cbm_check.py` (validator v1.7.0+) and the final-MSA storage cap
-(v1.8.0, cap counted from 2026-10-16) are built but **not yet written to the
-ledger**. They need the "Warehouse CBM normalized" sheet (tab "Normalized Data").
-That sheet is bound to the WarehouseCBMTracker Apps Script, so it isn't in any repo.
-John Nunez now owns it and will share the link or the weekly CSV in Slack (expected
-Thu 11/26 or Fri 11/27). When it arrives:
-1. Run `storage_cbm_check.py --cbm-file <export> --cap-from 2026-10-16` as a dry run.
-   On the old snapshot, SC triggered 11/16 (fix deadline 11/30) and NJ triggered
-   11/23 (fix deadline 12/07), and nothing was capped yet.
-2. Re-run with `--write`. This writes `[STORAGE CBM]` blocks to unpaid rows only.
-3. Wire the check into `docs/CLOUD-SWEEP-RUNBOOK.md`, using a Drive copy of the CSV.
+Validator v1.9.0 measures storage fill at **master-carton CBM of the stock Yusen
+billed**, read from the SKU lines on Yusen's own storage backup. The "Warehouse CBM
+normalized" sheet is reference only: its per-item CBM runs ~16–17% below master
+carton. On master cartons, the weeks checked so far all meet 0.87: Fontana wk 10/19
+1.07 (761524), NJ wk 10/19 0.92 (761491), NJ wk 10/26 0.91 (761873). So the earlier
+"triggered" dates (NJ/SC 11/23, Fontana 12/01) came from the sheet and don't stand.
+Open:
+1. Wire the check into the nightly: fetch each storage invoice's backup
+   (supporting doc .xlsx or invoice PDF) into a folder and run
+   `storage_cbm_check.py --backup-dir <folder> --write`.
+2. SC storage backups aren't parsed yet (layout not seen).
+3. Ask John what CBM the sheet uses, and whether its NJ weeks are shifted by one
+   (sheet NJ wk 10/19 pallets 3,662 = Yusen's rack pallets for wk 10/26).
 
 ## MSA billing dispute — consolidated (2026-08-05, updated 8/6)
 
