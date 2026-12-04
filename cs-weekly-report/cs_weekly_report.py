@@ -293,6 +293,29 @@ query($q: String!) {
 }"""
 
 
+def shopify_client_token(store: str, client_id: str, client_secret: str) -> str:
+    """Exchange a Dev Dashboard app's client ID + secret for an Admin API token.
+
+    Apps made in the Dev Dashboard (the only kind Shopify lets you create now) don't
+    show a permanent token; this "client credentials" exchange returns one that lasts
+    24 hours, which covers a whole run.
+    """
+    store = store.removeprefix("https://").rstrip("/")
+    r = requests.post(
+        f"https://{store}/admin/oauth/access_token",
+        data={"grant_type": "client_credentials", "client_id": client_id, "client_secret": client_secret},
+        timeout=60,
+    )
+    if r.status_code != 200:
+        sys.exit(f"Shopify token request failed ({r.status_code}): {r.text[:300]}")
+    d = r.json()
+    scopes = set((d.get("scope") or "").split(","))
+    missing = {"read_orders", "read_products"} - scopes
+    if missing:
+        log(f"WARNING: the Shopify app is missing {', '.join(sorted(missing))}; lookups may fail.")
+    return d["access_token"]
+
+
 class Shopify:
     def __init__(self, store: str, token: str, version: str):
         store = store.removeprefix("https://").rstrip("/")
@@ -533,10 +556,14 @@ def build(args) -> None:
     shop = None
     if not args.no_shopify:
         store, stoken = env("SHOPIFY_STORE"), env("SHOPIFY_ADMIN_TOKEN")
+        cid, csecret = env("SHOPIFY_CLIENT_ID"), env("SHOPIFY_CLIENT_SECRET")
+        if store and not stoken and cid and csecret:
+            stoken = shopify_client_token(store, cid, csecret)
         if store and stoken:
             shop = Shopify(store, stoken, env("SHOPIFY_API_VERSION", default="2026-10"))
         else:
-            log("WARNING: SHOPIFY_STORE / SHOPIFY_ADMIN_TOKEN not set; skipping Shopify lookups.")
+            log("WARNING: set SHOPIFY_STORE plus SHOPIFY_CLIENT_ID/SHOPIFY_CLIENT_SECRET "
+                "(or SHOPIFY_ADMIN_TOKEN); skipping Shopify lookups.")
 
     clf = None if args.no_llm else Classifier()
 

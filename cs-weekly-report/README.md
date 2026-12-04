@@ -33,7 +33,8 @@ root. Variables that are already set win over the file.
 | `ZENDESK_API_TOKEN` | yes | `ZENDESK_API` is accepted as another name for it |
 | `ZENDESK_SUBDOMAIN` | no | default `americanflat` |
 | `SHOPIFY_STORE` | for products | e.g. `americanflat.myshopify.com` |
-| `SHOPIFY_ADMIN_TOKEN` | for products | Admin API token with `read_orders` and `read_products` |
+| `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | for products | from a Dev Dashboard app with `read_orders` and `read_products`; the script swaps them for a 24-hour token each run |
+| `SHOPIFY_ADMIN_TOKEN` | instead of the two above | only if you already have an older admin-created custom app's `shpat_…` token |
 | `SHOPIFY_API_VERSION` | no | default `2026-10` |
 | `ANTHROPIC_API_KEY` | for Claude | or sign in once with `ant auth login` |
 | `BQ_TABLE` | no | `project.dataset.table`; needs a Google account that can write to the table |
