@@ -475,6 +475,9 @@ class Classifier:
         # CS_REPORT_ANTHROPIC_KEY. With neither set, the SDK falls back to an
         # `ant auth login` profile.
         key = env("CS_REPORT_ANTHROPIC_KEY", "ANTHROPIC_API_KEY")
+        if key and not key.startswith("sk-ant-"):
+            sys.exit("The Claude API key doesn't look like a key (real keys start with 'sk-ant-'). "
+                     "Check the value saved as CS_REPORT_ANTHROPIC_KEY; it may still be placeholder text.")
         self.client = anthropic.Anthropic(api_key=key, max_retries=6) if key else anthropic.Anthropic(max_retries=6)
 
     def classify(self, text: str, items: list[dict]) -> dict:
