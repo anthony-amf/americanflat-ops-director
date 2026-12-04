@@ -47,7 +47,7 @@ CACHE = HERE / "cache"
 OUT = HERE / "out"
 
 MODEL = "claude-opus-5-5"
-PROMPT_VERSION = "v1"  # bump to force re-sorting every cached ticket
+PROMPT_VERSION = "v2"  # bump to force re-sorting every cached ticket
 MAX_TICKET_CHARS = 30_000  # longer threads keep the first and last parts; flagged in the CSV
 
 # ---------------------------------------------------------------------------
@@ -72,7 +72,6 @@ DAMAGE_TYPES = [
     "cracked or broken frame",
     "scratched, chipped or dented frame",
     "damaged print or mat",
-    "missing hardware or parts",
     "manufacturing defect",
     "packaging damage only",
     "other damage",
@@ -421,7 +420,7 @@ customer now wants refunded is "Damaged item"). A defect that was not caused by 
 also counts as "Damaged item". Back-in-stock, sizing, materials and "will this fit" \
 questions are "Product question". Influencer, UGC, SEO, wholesale and job-seeker messages \
 are "Wholesale, partnership or vendor pitch".
-- damage_type: "none" unless the customer reports physical damage or a defect.
+- damage_type: "none" unless the product arrived physically damaged or has a defect. Missing pieces, hardware, stands or parts are NOT damage: use "none" and the "Missing item or part" reason. Damage the customer caused themselves, and lost or returned-to-sender packages, are also "none".
 - mood: the customer's tone at their last message. "satisfied" only for clear thanks or \
 praise; "angry" for hostility, threats to dispute or review, or repeated unanswered contact.
 - customer_quote: one short verbatim sentence from a [Customer] line that best shows the \
@@ -598,6 +597,7 @@ def build(args) -> None:
             "shopify_orders": find_shopify_orders(text),
             "amazon_orders": find_amazon_orders(text),
             "skus": find_skus(text),
+            "merged_into": merged_into(text),
         })
 
     # Shopify lookups
@@ -617,8 +617,9 @@ def build(args) -> None:
 
     # Claude
     def work(r):
-        if r["phone_kind"] == "missed (no voicemail)":
-            return {**keyword_classify(""), "contact_reason": "", "summary": "Missed call, no voicemail"}
+        why = set_aside(r)
+        if why:
+            return {**keyword_classify(""), "contact_reason": "", "summary": why}
         body, clipped = clip(r["text"])
         r["clipped"] = clipped
         items = r["order_items"] or [
@@ -659,6 +660,25 @@ def build(args) -> None:
         write_bq(rows, week, env("BQ_TABLE"))
 
 
+def merged_into(text: str) -> str:
+    """Zendesk writes "Merged into #47991" on a ticket it folds into another one.
+    Its content lives on in that ticket, so counting both would double-count."""
+    m = re.search(r"\bMerged into #(\d+)", text)
+    return m.group(1) if m else ""
+
+
+def set_aside(r: dict) -> str:
+    """Why a ticket isn't sent to Claude or counted by reason ("" if it is)."""
+    if r.get("merged_into"):
+        return f"Merged into #{r['merged_into']}"
+    if r["phone_kind"] == "missed (no voicemail)":
+        return "Missed call, no voicemail"
+    return ""
+
+
+EXACT_SOURCES = ("Shopify order", "SKU in ticket")  # product names that are exact catalog names
+
+
 def resolve_product(r: dict, skumap: dict) -> tuple[str, str, str]:
     llm = r.get("llm") or {}
     if r["skus"]:
@@ -683,18 +703,25 @@ def summarize(rows, week, start, end, total_in_week, args, shop_on, llm_on, erro
     n = len(rows)
     ch = Counter(r["channel"] for r in rows)
     phone = Counter(r["phone_kind"] for r in rows if r["channel"] == "phone")
-    llm_rows = [r for r in rows if r.get("llm") and r["phone_kind"] != "missed (no voicemail)"]
+    llm_rows = [r for r in rows if r.get("llm") and not set_aside(r)]
+    merged = [r for r in rows if r.get("merged_into")]
     spam = [r for r in llm_rows if r["llm"]["is_spam"]]
     social = [r for r in llm_rows if r["llm"]["is_social_post"] and not r["llm"]["is_spam"]]
     real = [r for r in llm_rows if not r["llm"]["is_spam"] and not r["llm"]["is_social_post"]]
     reasons = Counter(r["llm"]["contact_reason"] for r in real)
-    damage = Counter(r["llm"]["damage_type"] for r in real if r["llm"]["damage_type"] != "none")
+    # Damage = tickets whose main reason is "Damaged item"; the type breaks those down.
+    damage_rows = [r for r in real if r["llm"]["contact_reason"] == "Damaged item"]
+    damage = Counter(r["llm"]["damage_type"] if r["llm"]["damage_type"] != "none" else "other damage"
+                     for r in damage_rows)
     mood = Counter(r["llm"]["mood"] for r in real)
     with_order = [r for r in rows if r["shopify_orders"]]
     prod_src = Counter(r["product_source"] for r in real if r["product_source"])
-    damaged_products = Counter(r["product"] for r in real
-                               if r["llm"]["damage_type"] != "none" and r["product"] and "; " not in r["product"])
-    products = Counter(r["product"] for r in real if r["product"] and "; " not in r["product"])
+    # Product lists use only exact names from Shopify (an order line or a SKU); what
+    # customers write ("picture frame") is too vague to rank.
+    def exact(r):
+        return r["product"] and "; " not in r["product"] and r["product_source"] in EXACT_SOURCES
+    damaged_products = Counter(r["product"] for r in damage_rows if exact(r))
+    products = Counter(r["product"] for r in real if exact(r))
     return {
         "week_start": week,
         "week_end": (end - dt.timedelta(days=1)).isoformat(),
@@ -711,7 +738,8 @@ def summarize(rows, week, start, end, total_in_week, args, shop_on, llm_on, erro
         "customer_contacts_sorted": len(real),
         "unsorted_errors": errors,
         "reasons": {k: reasons.get(k, 0) for k in CONTACT_REASONS},
-        "damage_tickets": sum(damage.values()),
+        "damage_tickets": len(damage_rows),
+        "merged": len(merged),
         "damage_types": {k: damage.get(k, 0) for k in DAMAGE_TYPES if k != "none"},
         "mood": {k: mood.get(k, 0) for k in MOODS},
         "orders": {
@@ -730,7 +758,7 @@ def summarize(rows, week, start, end, total_in_week, args, shop_on, llm_on, erro
 
 
 def write_csv(rows, path: Path) -> None:
-    cols = ["ticket_id", "created_at", "channel", "phone_kind", "subject", "contact_reason",
+    cols = ["ticket_id", "created_at", "channel", "phone_kind", "set_aside", "subject", "contact_reason",
             "damage_type", "mood", "is_spam", "is_social_post", "product", "product_sku",
             "product_source", "shopify_orders", "shopify_orders_found", "amazon_orders", "skus",
             "customer_quote", "summary", "thread_clipped", "url"]
@@ -741,7 +769,7 @@ def write_csv(rows, path: Path) -> None:
             t, l = r["ticket"], r.get("llm") or {}
             w.writerow({
                 "ticket_id": t["id"], "created_at": t.get("created_at"), "channel": r["channel"],
-                "phone_kind": r["phone_kind"], "subject": t.get("subject"),
+                "phone_kind": r["phone_kind"], "set_aside": set_aside(r), "subject": t.get("subject"),
                 "contact_reason": l.get("contact_reason", "ERROR" if r.get("llm") is None else ""),
                 "damage_type": l.get("damage_type", ""), "mood": l.get("mood", ""),
                 "is_spam": l.get("is_spam", ""), "is_social_post": l.get("is_social_post", ""),
@@ -788,7 +816,8 @@ def render(s: dict, prev: dict | None, rows: list[dict]) -> str:
     L += ["## At a glance", ""]
     L += [f"- **{s['tickets_in_week']} tickets** created" + (f" ({delta(s['tickets_in_week'], P.get('tickets_in_week'))} vs last week)" if prev else "")]
     L += [f"- **{real} customer contacts** sorted by reason, after setting aside {s['spam']} spam, "
-          f"{s['social_posts']} social-post comments and {ph.get('missed (no voicemail)', 0)} missed calls with no voicemail"]
+          f"{s['social_posts']} social-post comments, {ph.get('missed (no voicemail)', 0)} missed calls with no voicemail "
+          f"and {s.get('merged', 0)} tickets merged into another ticket"]
     L += [f"- **{s['damage_tickets']} damage tickets** ({pct(s['damage_tickets'], real)} of contacts)"]
     top = sorted(s["reasons"].items(), key=lambda kv: -kv[1])[:3]
     L += ["- Top reasons: " + ", ".join(f"{k} ({v})" for k, v in top if v), ""]
@@ -806,18 +835,20 @@ def render(s: dict, prev: dict | None, rows: list[dict]) -> str:
         L += [f"| {k} | {v} | {pct(v, real)} | {delta(v, (P.get('reasons') or {}).get(k)) if prev else ''} |"]
     L += [""]
 
-    L += ["## Damage", "", f"{s['damage_tickets']} tickets reported damage or a defect.", "",
+    L += ["## Damage", "", f"{s['damage_tickets']} tickets were mainly about a product that arrived damaged or defective. "
+          "Missing parts are counted under \"Missing item or part\" instead.", "",
           "| Damage type | Tickets | vs last week |", "|---|---:|---:|"]
     for k, v in sorted(s["damage_types"].items(), key=lambda kv: -kv[1]):
         if v:
             L += [f"| {k} | {v} | {delta(v, (P.get('damage_types') or {}).get(k)) if prev else ''} |"]
     if s["top_damaged_products"]:
-        L += ["", "Products named in damage tickets:", ""]
+        L += ["", "Products in damage tickets (exact names from Shopify orders or SKUs):", ""]
         L += [f"- {p} ({c})" for p, c in s["top_damaged_products"]]
     L += [""]
 
     if s["top_products"]:
-        L += ["## Products contacted about most", ""]
+        L += ["## Products contacted about most", "",
+              "Exact names from Shopify orders or SKUs; tickets that only describe the product aren't ranked.", ""]
         L += [f"- {p} ({c})" for p, c in s["top_products"]]
         L += [""]
 

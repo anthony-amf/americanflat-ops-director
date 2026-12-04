@@ -73,8 +73,14 @@ threads the first time, then 1–2 minutes of Claude calls.
 - **Missed calls with no voicemail** have no content, so they are counted under Phone
   and not sent to Claude. Voicemails have transcripts, so they are sorted like any other
   ticket.
-- **Contact reasons** count only real customer contacts. Spam, social-post comments and
-  empty missed calls are counted separately at the top of the report.
+- **Contact reasons** count only real customer contacts. Spam, social-post comments,
+  empty missed calls and tickets merged into another ticket ("Merged into #…") are counted
+  separately at the top of the report.
+- **Damage** is the tickets whose main reason is "Damaged item": a product that arrived
+  damaged or defective. Missing parts or hardware count as "Missing item or part", and
+  damage the customer caused or lost packages aren't counted as damage.
+- **Product lists** rank only exact names from a Shopify order or SKU. Vague descriptions
+  like "picture frame" still appear in tickets.csv but aren't ranked.
 - **Order numbers:**
   - **Shopify:** 5 digits after `#` or "order". The script skips `#` numbers after
     "ticket", "merged into" or a street address, because those are Zendesk ticket numbers
