@@ -36,7 +36,8 @@ root. Variables that are already set win over the file.
 | `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | for products | from a Dev Dashboard app with `read_orders` and `read_products`; the script swaps them for a 24-hour token each run |
 | `SHOPIFY_ADMIN_TOKEN` | instead of the two above | only if you already have an older admin-created custom app's `shpat_…` token |
 | `SHOPIFY_API_VERSION` | no | default `2026-10` |
-| `ANTHROPIC_API_KEY` | for Claude | or sign in once with `ant auth login` |
+| `CS_REPORT_ANTHROPIC_KEY` | for Claude | use this name in cloud environments, which hold back `ANTHROPIC_API_KEY` |
+| `ANTHROPIC_API_KEY` | for Claude | works on your own computer; or sign in once with `ant auth login` |
 | `BQ_TABLE` | no | `project.dataset.table`; needs a Google account that can write to the table |
 
 Without the Shopify settings the script still runs. It skips the lookups and the

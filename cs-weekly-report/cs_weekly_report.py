@@ -470,7 +470,12 @@ class Classifier:
         import anthropic  # imported here so --no-llm works without the package
 
         self.anthropic = anthropic
-        self.client = anthropic.Anthropic(max_retries=6)
+        # Cloud sessions withhold a variable named ANTHROPIC_API_KEY (they use their own
+        # Claude connection), so the report's key can also be saved as
+        # CS_REPORT_ANTHROPIC_KEY. With neither set, the SDK falls back to an
+        # `ant auth login` profile.
+        key = env("CS_REPORT_ANTHROPIC_KEY", "ANTHROPIC_API_KEY")
+        self.client = anthropic.Anthropic(api_key=key, max_retries=6) if key else anthropic.Anthropic(max_retries=6)
 
     def classify(self, text: str, items: list[dict]) -> dict:
         user = text
