@@ -1,0 +1,95 @@
+# Weekly customer-service report
+
+The Friday report for Giorgio. For one Monday–Sunday week, `cs_weekly_report.py`:
+
+1. Pulls every Zendesk ticket created that week, with its full comment thread. Chat
+   transcripts, contact-form text and voicemail transcripts are all in the comments.
+2. Finds the product behind each ticket: a SKU written in the ticket (checked against
+   Shopify), otherwise the Shopify order number looked up through the Admin GraphQL API.
+3. Has Claude (`claude-opus-5-5`, low effort, structured JSON output) sort each ticket
+   into one of 11 fixed contact reasons, plus a damage type, mood and customer quote,
+   and flag spam and social-post comments. Zendesk tags are not used.
+4. Writes `out/<week>/report.md`, `tickets.csv` and `summary.json`. The next week's
+   report compares itself with `summary.json`. Rows are also added to BigQuery when
+   `BQ_TABLE` is set.
+
+Zendesk threads, Shopify lookups and Claude results are cached in `cache/`, so
+re-running a week only pays for tickets that changed.
+
+## Setup
+
+```bash
+pip install anthropic requests
+```
+
+Add `google-cloud-bigquery` only if you set `BQ_TABLE`.
+
+Settings come from the environment, or from a `.env` file in this folder or the repo
+root. Variables that are already set win over the file.
+
+| Variable | Needed | Notes |
+|---|---|---|
+| `ZENDESK_EMAIL` | yes | the Zendesk login the token belongs to |
+| `ZENDESK_API_TOKEN` | yes | `ZENDESK_API` is accepted as another name for it |
+| `ZENDESK_SUBDOMAIN` | no | default `americanflat` |
+| `SHOPIFY_STORE` | for products | e.g. `americanflat.myshopify.com` |
+| `SHOPIFY_ADMIN_TOKEN` | for products | Admin API token with `read_orders` and `read_products` |
+| `SHOPIFY_API_VERSION` | no | default `2026-10` |
+| `ANTHROPIC_API_KEY` | for Claude | or sign in once with `ant auth login` |
+| `BQ_TABLE` | no | `project.dataset.table`; needs a Google account that can write to the table |
+
+Without the Shopify settings the script still runs. It skips the lookups and the
+Data coverage line says so.
+
+## Run
+
+```bash
+cd cs-weekly-report
+python cs_weekly_report.py --week-start 2026-11-23 --limit 10   # quick live check
+python cs_weekly_report.py --week-start 2026-11-23              # the full week
+python cs_weekly_report.py                                      # last full week (for the Friday run)
+```
+
+Other options:
+
+- `--no-llm` sorts with keyword rules instead of Claude. It's free, but mood, quotes,
+  and the spam and social flags come out blank.
+- `--no-shopify` skips Shopify.
+- `--workers N` sets how many Claude calls run in parallel (default 8).
+
+A full week of about 220 tickets takes about 1–2 minutes to download the Zendesk
+threads the first time, then 1–2 minutes of Claude calls.
+
+## How tickets are counted
+
+- **Channel** comes from how the ticket arrived:
+  - **phone:** Zendesk Talk voicemails, plus Quo "Missed call" tickets
+  - **chat:** messaging
+  - **social:** Facebook and Instagram
+  - **contact form:** "New Contact Us Request"
+  - **email:** everything else
+- **Missed calls with no voicemail** have no content, so they are counted under Phone
+  and not sent to Claude. Voicemails have transcripts, so they are sorted like any other
+  ticket.
+- **Contact reasons** count only real customer contacts. Spam, social-post comments and
+  empty missed calls are counted separately at the top of the report.
+- **Order numbers:**
+  - **Shopify:** 5 digits after `#` or "order". The script skips `#` numbers after
+    "ticket", "merged into" or a street address, because those are Zendesk ticket numbers
+    or our own address in email footers.
+  - **Amazon:** `123-1234567-1234567`.
+- **Product** comes from, in order: a SKU in the ticket; the Shopify order line the
+  customer is talking about (Claude picks it from the order's items); or what the
+  customer wrote.
+- **Mood** is Claude's reading of the customer's tone, because Zendesk satisfaction
+  surveys are "unoffered" on every ticket.
+
+The 11 reasons, the damage types and the moods are lists at the top of the script.
+If you change them, also bump `PROMPT_VERSION` so cached results get sorted again.
+
+## Known gaps
+
+- Answered phone calls aren't included, only voicemail transcripts. The next step is
+  joining Quo call transcripts from BigQuery.
+- For tickets with only an Amazon order number, the product comes from what the
+  customer wrote.
