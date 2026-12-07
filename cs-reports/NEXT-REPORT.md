@@ -13,7 +13,12 @@ Decided by Anthony, 2026-12-07.
   calls → Anthony; chatbot → Anthony. No due dates. Next week's page shows
   which of these got done.
 
-## How the Nov 23–29 version was built
+Both are now built in: `tools/prep_inputs.py` computes working-days reply
+times, and the owners are in `2026-11-23/inputs.json`. The weekly run follows
+`RUNBOOK.md` and uses `tools/make_presentation.py` (the newer builder;
+`tools/build_deck.py` is the first version, kept as it was).
+
+## How the Nov 23–29 version was built (first version)
 
 `tools/build_deck.py <cs-weekly-report out dir> <inputs.json> <out.html>`, then
 `node tools/render.js <html> <pdf> <png prefix>`. `tools/inputs-2026-11-23.json`

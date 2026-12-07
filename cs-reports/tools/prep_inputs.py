@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Fill the automatic numbers in a CS weekly inputs.json.
+
+Usage: prep_inputs.py <week_start YYYY-MM-DD, a Monday> <tickets.csv of that week> <inputs.json>
+
+Writes: weeks (report week + 3 before), base (Shopify orders placed in the two
+weeks before each ticket week), base_label, range_label, units_sold +
+units_label (per SKU), zendesk (reply metrics, working days only).
+Keeps anything else already in inputs.json (text, product_questions, ...).
+Needs: bq CLI (project americanflat), ZENDESK_API (+ ZENDESK_EMAIL).
+"""
+import csv, datetime as dt, json, os, statistics, subprocess, sys
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import requests
+
+week = dt.date.fromisoformat(sys.argv[1]); csv_path, out = sys.argv[2], Path(sys.argv[3])
+assert week.weekday() == 0, "week_start must be a Monday"
+inp = json.load(open(out)) if out.exists() else {}
+ET = ZoneInfo("America/New_York")
+lab = lambda d: f"{d:%b} {d.day}"
+weeks = [week - dt.timedelta(weeks=k) for k in (3, 2, 1, 0)]
+end = week + dt.timedelta(days=6)
+
+
+def bq(sql):
+    r = subprocess.run(["bq", "--project_id=americanflat", "query", "--use_legacy_sql=false", "--format=json",
+                        "--max_rows=100000", sql], capture_output=True, text=True, check=True)
+    return json.loads(r.stdout[r.stdout.index("["):])
+
+
+orders = {r["d"]: int(r["n"]) for r in bq(f"""
+SELECT CAST(DATE(processed_at,'America/New_York') AS STRING) d, COUNT(*) n FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY processed_at DESC) rn FROM shopify.orders)
+WHERE rn=1 AND DATE(processed_at,'America/New_York') BETWEEN '{weeks[0] - dt.timedelta(days=14)}' AND '{end}'
+GROUP BY d""")}
+
+
+def base(w):
+    days = [w - dt.timedelta(days=i) for i in range(1, 15)]
+    return sum(orders.get(str(d), 0) for d in days)
+
+
+u0 = weeks[0] - dt.timedelta(days=28)
+units = {r["sku"]: int(r["units"]) for r in bq(f"""
+SELECT sku, SUM(quantity) units FROM (
+  SELECT *, ROW_NUMBER() OVER (PARTITION BY line_item_id ORDER BY _ingested_at DESC) rn FROM shopify.order_line_items)
+WHERE rn=1 AND sku IS NOT NULL AND DATE(order_created_at,'America/New_York') BETWEEN '{u0}' AND '{end}' GROUP BY sku""")}
+
+# ---- Zendesk reply metrics, working days only (weekends + holidays removed)
+def nth(y, m, wd, n):  # nth weekday of month (n=-1: last)
+    if n > 0:
+        d = dt.date(y, m, 1); d += dt.timedelta((wd - d.weekday()) % 7); return d + dt.timedelta(weeks=n - 1)
+    d = dt.date(y, m + 1, 1) - dt.timedelta(days=1); return d - dt.timedelta((d.weekday() - wd) % 7)
+
+
+HOL = set()
+for y in (week.year - 1, week.year, week.year + 1):
+    tg = nth(y, 11, 3, 4)
+    HOL |= {dt.date(y, 1, 1), nth(y, 5, 0, -1), dt.date(y, 7, 4), nth(y, 9, 0, 1), tg, tg + dt.timedelta(1),
+            dt.date(y, 12, 24), dt.date(y, 12, 25), dt.date(y, 12, 31)}
+HOL |= {dt.date.fromisoformat(d) for d in inp.get("extra_days_off", [])}
+
+
+def working_hours(a, b):
+    t, tot = a, 0.0
+    while t < b:
+        n = min(b, (t + dt.timedelta(hours=1)).replace(minute=0, second=0, microsecond=0))
+        if t.weekday() < 5 and t.date() not in HOL:
+            tot += (n - t).total_seconds() / 3600
+        t = n
+    return tot
+
+
+rows = list(csv.DictReader(open(csv_path)))
+cust = [x["ticket_id"] for x in rows if x["contact_reason"] and x["is_spam"] != "True" and x["is_social_post"] != "True"
+        and not x["contact_reason"].startswith("Wholesale")]
+s = requests.Session(); s.auth = (os.environ.get("ZENDESK_EMAIL", "administrator@americanflat.com") + "/token", os.environ["ZENDESK_API"])
+tk = {}
+for i in range(0, len(cust), 100):
+    d = s.get("https://americanflat.zendesk.com/api/v2/tickets/show_many.json",
+              params={"ids": ",".join(cust[i:i + 100]), "include": "metric_sets"}, timeout=60).json()
+    ms = {m["ticket_id"]: m for m in d.get("metric_sets", [])}
+    for t in d["tickets"]:
+        tk[t["id"]] = (t, ms.get(t["id"]))
+hrs, open_no, open_chat = [], 0, 0
+for t, m in tk.values():
+    mins = (m or {}).get("reply_time_in_minutes", {}).get("calendar")
+    if mins is None:
+        if t["status"] in ("new", "open", "pending", "hold"):
+            open_no += 1; open_chat += t["via"]["channel"] in ("chat", "native_messaging", "messaging", "web_messaging")
+        continue
+    a = dt.datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")).astimezone(ET)
+    hrs.append(working_hours(a, a + dt.timedelta(minutes=mins)))
+today = dt.date.today()
+inp.update(
+    week_start=str(week), weeks=[str(w) for w in weeks],
+    base={str(w): base(w) for w in weeks},
+    base_label={str(week): f"{lab(week - dt.timedelta(14))}–{(week - dt.timedelta(1)).day if (week - dt.timedelta(14)).month == (week - dt.timedelta(1)).month else lab(week - dt.timedelta(1))}"},
+    range_label=f"{lab(week)}–{end.day if end.month == week.month else lab(end)}, {end.year}",
+    units_sold=units, units_label=f"{lab(u0)} – {lab(end)}",
+    zendesk=dict(median_first_reply_h=round(statistics.median(hrs), 1) if hrs else 0, replied=len(hrs),
+                 over_day=sum(h > 24 for h in hrs), open_no_reply=open_no, open_no_reply_chat=open_chat,
+                 as_of=lab(today), basis="working days only"))
+json.dump(inp, open(out, "w"), indent=1)
+print(json.dumps({k: v for k, v in inp.items() if k not in ("units_sold", "text")}, indent=1))
