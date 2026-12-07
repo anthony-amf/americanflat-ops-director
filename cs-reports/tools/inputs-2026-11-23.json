@@ -1,0 +1,49 @@
+{
+ "weeks": [
+  "2026-11-02",
+  "2026-11-09",
+  "2026-11-16",
+  "2026-11-23"
+ ],
+ "week_labels": {
+  "2026-11-02": "Nov 2",
+  "2026-11-09": "Nov 9",
+  "2026-11-16": "Nov 16",
+  "2026-11-23": "Nov 23"
+ },
+ "base": {
+  "2026-11-02": 895,
+  "2026-11-09": 1143,
+  "2026-11-16": 1292,
+  "2026-11-23": 1326
+ },
+ "base_label": {
+  "2026-11-23": "Nov 9\u201322"
+ },
+ "range_label": "Nov 23\u201329, 2026",
+ "units_label": "Oct 5 \u2013 Nov 29",
+ "zendesk": {
+  "median_first_reply_h": 27.9,
+  "replied": 101,
+  "over_day": 82,
+  "open_no_reply": 26,
+  "open_no_reply_chat": 24,
+  "as_of": "Dec 7"
+ },
+ "product_questions": {
+  "Size, fit or which frame to pick": 8,
+  "Photo upload and printing": 5,
+  "Specs: weight, box size, mounting, made in USA": 5,
+  "In stock or when back": 4,
+  "What comes in a set": 3,
+  "Something else": 3
+ },
+ "other_breakdown": {
+  "Chat ended before saying why": 11,
+  "Voicemail with no usable message": 7,
+  "Website or checkout problems": 4,
+  "Thank-you": 1
+ },
+ "font_dir": "<path to DM Sans woff2 files>",
+ "logo": "<path to americanflat logo png>"
+}
