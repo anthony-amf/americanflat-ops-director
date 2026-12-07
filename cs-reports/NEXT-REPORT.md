@@ -1,0 +1,22 @@
+# CS weekly presentation: changes for the next report
+
+Decided by Anthony, 2026-12-07.
+
+- **First reply time, working days only.** Count reply time without weekends
+  and holidays. Label it "typical first reply, working days only". For the Nov
+  23–29 week this would have read 18.5h instead of 28h (24h with weekends
+  removed but no holidays), and 34 of 101 replies over a day instead of 82.
+  Zendesk has no business-hours schedule set up, so its "business" reply time
+  equals the clock time. Either compute it from the ticket timestamps, or have
+  a schedule added in Zendesk's settings.
+- **Owners on the three fixes:** Amazon missing hardware → Product Dev; missed
+  calls → Anthony; chatbot → Anthony. No due dates. Next week's page shows
+  which of these got done.
+
+## How the Nov 23–29 version was built
+
+`tools/build_deck.py <cs-weekly-report out dir> <inputs.json> <out.html>`, then
+`node tools/render.js <html> <pdf> <png prefix>`. `tools/inputs-2026-11-23.json`
+shows the hand-supplied numbers: the Shopify order counts (rolling two-week
+window), Zendesk reply figures, the product-question and "Other" breakdowns.
+Units sold per SKU are pulled fresh from `shopify.order_line_items`.
