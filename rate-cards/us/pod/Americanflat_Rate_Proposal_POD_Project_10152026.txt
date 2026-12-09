@@ -1,0 +1,91 @@
+WAREHOUSE STORAGE SERVICES RATE SCHEDULE
+
+Customer shall compensate Yusen Logistics for performance of the
+Services as provided in Section 1 of the Public / Contract Warehouse
+Storage Service Agreement according to this schedule of rates and
+charges.
+
+RATE VALIDITY: The rates set forth in this Rate Schedule shall be valid
+for 1-month effective November 1, 2026. The rates will be evaluated
+after go-live.
+
+STORAGE: The storage is billed for space used at the beginning of each
+month (“Anniversary Storage”). Dedicated space of 275 squared feet.
+
+Edison, NJ $2.03 per square foot
+
+Fontana, CA $1.92 per square foot
+
+HANDLING CHARGES:
+
+Handling charges apply to regular handling only as described in the
+Standard Operating Procedures (SOP), Statement of Work (SOW) or
+quotation initially provided and will be billed accordingly. Handling
+charges will also apply to the handling of non-inventory items (e.g.
+pallets, packaging materials, and other similar items).
+
+Edison, NJ $6.94 per unit all-in, includes picking and order processing
+
+Fontana, CA $6.73 per unit all-in, includes picking and order processing
+
+RECURRING: $353.00
+
+Includes: white glove cleaning materials
+
+STARTUP – ONE-TIME: $3,179.00
+
+Includes: tables, cutter, NSF carts, clean room/tent, startup supplies
+
+ADDITIONAL SERVICES & CHARGES UPON CUSTOMER REQUEST
+
+If Customer requests additional services or there is a change in the
+scope of the services agreed to then additional charges may apply as set
+forth below.
+
+WAREHOUSE SUPPLIES: Cost + __% margin
+
+Sample Calculation: If the cost, including tax and shipping, is $100,
+12% margin is calculated as follows: $100 / (1 – 0.12) = $113.64
+
+Can include: Workstations, RF Guns
+
+SPECIAL PROJECTS/HOURLY LABOR:
+
+Lift driver - Edison $53.55 per man-hour
+
+Lift driver – Fontana $59.8278 per man-hour
+
+Material handler $35.00 per man-hour
+
+Clerical $42.00 per hour
+
+The hourly labor rates will be applied for any services performed in
+addition to that which has been specified in this rate schedule or where
+the scope of handling deviates from that included in the original SOP,
+SOW or quotation. The parties shall agree in advance to the application
+of these charges. Work requested on weekends and holidays requires a
+four-hour minimum.
+
+OVERTIME:
+
+Invoiced based on applicable state law which defines what is considered
+overtime and double time.
+
+Overtime on weekends and holidays require a 4-hour minimum.
+
+PHYSICAL INVENTORY:
+
+Refer to Special Project Rates and Warehouse Supplies billed at Cost +
+12% margin. Additional equipment rental at Cost + 12% margin.
+
+IT SETUP:
+
+EDI (Electronic Document Imaging) Mapping $5,000 per map
+
+UCC 128 Label Setup $750 per label format
+
+Changes to standard VICS Bill of Lading $185 per hour
+
+Telephone / VAN charges cost + 12% margin
+
+IT hourly rate $185 per hour
