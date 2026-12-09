@@ -17,11 +17,8 @@ rate change needs written agreement before it is billed.
 | Start-up (one time) | $3,179.00 | $3,179.00 | Tables, cutter, NSF carts, clean room/tent, start-up supplies |
 
 Hourly labour (scope changes only, agreed in advance): lift driver $53.55 NJ / $59.8278
-Fontana, material handler $35.00, clerical $42.00. Supplies at cost + 12%. IT $185/hr.
-
-Earlier, superseded quotes (Susan Guarino, 2026-09-21 and 09-28/30) priced by size:
-Fontana Small $6.23 / Large $7.22, NJ Small $6.41 / Large $7.46. The 10/15 schedule
-replaced them with the single all-in unit rates above.
+Fontana, material handler $35.00, clerical $42.00. Supplies and equipment rental at cost plus a 12% margin, worked as cost ÷ 0.88
+($100 → $113.64, not $112). IT $185/hr.
 
 ## Invoices checked
 
