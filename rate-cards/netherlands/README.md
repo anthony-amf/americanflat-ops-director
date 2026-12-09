@@ -22,6 +22,9 @@ Schedule 2.
   the German LKW Maut and the fuel surcharge.
 - A weekly fuel surcharge has applied since 2026-03-09 (transport.rtm). It
   started at 35.41%.
+- The Dutch toll surcharge (3.8% on 2026 invoices) is announced by email along
+  with the fuel surcharge, so it is an agreed charge despite the tariff's
+  "rates are including toll costs" line. Do not query it (Anthony, 2026-12-09).
 
 **Agreed in email**
 - The bundling/strap charge for DF was approved by Kent on 2025-09-11.
