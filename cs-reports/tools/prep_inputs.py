@@ -97,6 +97,44 @@ for t, m in tk.values():
         continue
     a = dt.datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")).astimezone(ET)
     hrs.append(working_hours(a, a + dt.timedelta(minutes=mins)))
+
+
+def email_reply(mon):
+    """Email first-reply time for tickets created Mon-Fri of the week starting mon.
+    Email = the email inbox and contact form (not phone voicemails, chat or social).
+    Pulled straight from Zendesk the same way for every week, so weeks compare fairly.
+    Returns open hours (Mon-Fri, 9-5 Eastern, holidays out) per replied ticket."""
+    import re
+    ids, url = [], "https://americanflat.zendesk.com/api/v2/search/export.json"
+    p = {"query": f"type:ticket created>={mon} created<{mon + dt.timedelta(days=5)}", "filter[type]": "ticket", "page[size]": 1000}
+    while url:
+        d = s.get(url, params=p, timeout=60).json(); p = None
+        ids += [t["id"] for t in d["results"]]
+        url = d.get("links", {}).get("next") if d.get("meta", {}).get("has_more") else None
+    out = []
+    for i in range(0, len(ids), 100):
+        d = s.get("https://americanflat.zendesk.com/api/v2/tickets/show_many.json",
+                  params={"ids": ",".join(map(str, ids[i:i + 100])), "include": "metric_sets"}, timeout=60).json()
+        ms = {m["ticket_id"]: m for m in d.get("metric_sets", [])}
+        for t in d["tickets"]:
+            subj = t.get("subject") or ""
+            if t["via"]["channel"] not in ("email", "web", "api", "mail"):
+                continue
+            if re.search(r"\bMissed call\b|\bQuo CX line\b|\bcall from\b|voicemail", subj, re.I):
+                continue
+            mins = ((ms.get(t["id"]) or {}).get("reply_time_in_minutes") or {}).get("calendar")
+            if mins is None:
+                continue
+            a = dt.datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")).astimezone(ET)
+            out.append(working_hours(a, a + dt.timedelta(minutes=mins)))
+    return out
+
+
+em_now, em_prev = email_reply(week), email_reply(week - dt.timedelta(weeks=1))
+email = dict(median_h=round(statistics.median(em_now), 1) if em_now else 0, replied=len(em_now),
+             over_day=sum(h > DAY_H for h in em_now),
+             prev_median_h=round(statistics.median(em_prev), 1) if em_prev else None, prev_replied=len(em_prev))
+
 today = dt.date.today()
 inp.update(
     week_start=str(week), weeks=[str(w) for w in weeks],
@@ -107,6 +145,6 @@ inp.update(
     zendesk=dict(median_first_reply_h=round(statistics.median(hrs), 1) if hrs else 0,
                  median_first_reply_days=round(statistics.median(hrs) / DAY_H, 1) if hrs else 0, replied=len(hrs),
                  over_day=sum(h > DAY_H for h in hrs), open_no_reply=open_no, open_no_reply_chat=open_chat,
-                 as_of=lab(today), basis="open hours only, 9\u20135 Eastern"))
+                 as_of=lab(today), basis="open hours only, 9\u20135 Eastern", email=email))
 json.dump(inp, open(out, "w"), indent=1)
 print(json.dumps({k: v for k, v in inp.items() if k not in ("units_sold", "text")}, indent=1))

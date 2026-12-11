@@ -38,3 +38,14 @@ afternoon showed as ~28h. Nov 30–Dec 4: 1.2 working days, 84 of 117 over one.
 Update, same day: Anthony wants it shown **in hours**, not working days. The
 page shows the median in open hours (e.g. "9.6h open hours to first reply")
 and "waited over 8 open hours" (one full working day).
+
+## Reply time is email only (Anthony, 2026-12-11)
+
+The "How fast we answered" boxes show **email and contact-form** replies only,
+in open hours, with last week measured the same way (`zendesk.email` from
+`prep_inputs.py`, pulled straight from Zendesk for both weeks). Chat is left
+off the page on purpose: one person handles email and one handles chat, and
+chat is being changed so the bot answers simple questions (where is my order,
+refund status) and complex ones go to email. Don't add a chat reply time back
+until Anthony asks. For the record, Nov 30-Dec 4 chat (only chats a person
+replied to) was 32 open hours, up from 10.3.
