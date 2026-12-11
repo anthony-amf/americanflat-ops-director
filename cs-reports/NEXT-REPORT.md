@@ -56,3 +56,12 @@ weekends included, against last week's email clock time. Nov 30-Dec 4: 25.7h,
 down from 27.6h (99 emails); 81 waited over a day. The open-hours figure
 (9.0h vs 8.0h) is still computed in `zendesk.email` if he wants it back.
 Keep `reply_basis: "clock"` in each new week's inputs.json.
+
+## Emails solved within 2 days (Anthony, 2026-12-11)
+
+From Andrea Rodriguez's suggestion ("closed before the SLA"). Zendesk has no
+SLA or business-hours schedule this account can read, so the report sets its
+own target: **email fully solved within 48 hours of arriving**, out of every
+email we answered (`zendesk.email.solved_2d` / `replied`, last week the same
+way). It replaced the "emails waited over a day" box. Nov 30-Dec 4: 46% (46 of
+99), down from 51% last week; 25 answered emails still unsolved on Dec 11.

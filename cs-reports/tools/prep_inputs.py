@@ -126,7 +126,9 @@ def email_reply(mon):
             if mins is None:
                 continue
             a = dt.datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")).astimezone(ET)
-            out.append((working_hours(a, a + dt.timedelta(minutes=mins)), mins / 60))
+            fr = ((ms.get(t["id"]) or {}).get("full_resolution_time_in_minutes") or {}).get("calendar")
+            solved_h = fr / 60 if fr is not None and t["status"] in ("solved", "closed") else None
+            out.append((working_hours(a, a + dt.timedelta(minutes=mins)), mins / 60, solved_h))
     return out
 
 
@@ -136,11 +138,15 @@ def med(v):
 
 
 # open = open hours (Mon-Fri 9-5 Eastern); clock = every hour, nights and weekends included
-email = dict(median_h=med([o for o, c in em_now]) or 0, replied=len(em_now),
-             over_day=sum(o > DAY_H for o, c in em_now),
-             prev_median_h=med([o for o, c in em_prev]), prev_replied=len(em_prev),
-             clock_median_h=med([c for o, c in em_now]), clock_over_day=sum(c > 24 for o, c in em_now),
-             prev_clock_median_h=med([c for o, c in em_prev]))
+email = dict(median_h=med([o for o, c, _ in em_now]) or 0, replied=len(em_now),
+             over_day=sum(o > DAY_H for o, c, _ in em_now),
+             prev_median_h=med([o for o, c, _ in em_prev]), prev_replied=len(em_prev),
+             clock_median_h=med([c for o, c, _ in em_now]), clock_over_day=sum(c > 24 for o, c, _ in em_now),
+             prev_clock_median_h=med([c for o, c, _ in em_prev]),
+             # solved within 2 days (48 clock hours) of arriving, out of every answered email;
+             # Anthony's target, 2026-12-11 (from Andrea's "closed before the SLA" idea)
+             solved_2d=sum(v is not None and v <= 48 for _, _, v in em_now),
+             prev_solved_2d=sum(v is not None and v <= 48 for _, _, v in em_prev))
 
 today = dt.date.today()
 inp.update(
