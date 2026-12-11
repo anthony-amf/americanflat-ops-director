@@ -62,11 +62,16 @@ for y in (week.year - 1, week.year, week.year + 1):
 HOL |= {dt.date.fromisoformat(d) for d in inp.get("extra_days_off", [])}
 
 
+OPEN, CLOSE = 9, 17  # team's open hours, Eastern (Anthony, 2026-12-11); 8 open hours = 1 working day
+DAY_H = CLOSE - OPEN
+
+
 def working_hours(a, b):
+    """Open hours between a and b: Mon-Fri, 9-5 Eastern, holidays left out."""
     t, tot = a, 0.0
     while t < b:
         n = min(b, (t + dt.timedelta(hours=1)).replace(minute=0, second=0, microsecond=0))
-        if t.weekday() < 5 and t.date() not in HOL:
+        if t.weekday() < 5 and t.date() not in HOL and OPEN <= t.hour < CLOSE:
             tot += (n - t).total_seconds() / 3600
         t = n
     return tot
@@ -99,8 +104,9 @@ inp.update(
     base_label={str(week): f"{lab(week - dt.timedelta(14))}–{(week - dt.timedelta(1)).day if (week - dt.timedelta(14)).month == (week - dt.timedelta(1)).month else lab(week - dt.timedelta(1))}"},
     range_label=f"{lab(week)}–{end.day if end.month == week.month else lab(end)}, {end.year}",
     units_sold=units, units_label=f"{lab(u0)} – {lab(end)}",
-    zendesk=dict(median_first_reply_h=round(statistics.median(hrs), 1) if hrs else 0, replied=len(hrs),
-                 over_day=sum(h > 24 for h in hrs), open_no_reply=open_no, open_no_reply_chat=open_chat,
-                 as_of=lab(today), basis="working days only"))
+    zendesk=dict(median_first_reply_h=round(statistics.median(hrs), 1) if hrs else 0,
+                 median_first_reply_days=round(statistics.median(hrs) / DAY_H, 1) if hrs else 0, replied=len(hrs),
+                 over_day=sum(h > DAY_H for h in hrs), open_no_reply=open_no, open_no_reply_chat=open_chat,
+                 as_of=lab(today), basis="open hours only, 9\u20135 Eastern"))
 json.dump(inp, open(out, "w"), indent=1)
 print(json.dumps({k: v for k, v in inp.items() if k not in ("units_sold", "text")}, indent=1))

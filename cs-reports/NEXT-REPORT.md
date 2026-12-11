@@ -25,3 +25,12 @@ times, and the owners are in `2026-11-23/inputs.json`. The weekly run follows
 shows the hand-supplied numbers: the Shopify order counts (rolling two-week
 window), Zendesk reply figures, the product-question and "Other" breakdowns.
 Units sold per SKU are pulled fresh from `shopify.order_line_items`.
+
+## Reply time in open hours (Anthony, 2026-12-11)
+
+Reply times now count only the team's open hours: Mon–Fri, 9–5 Eastern,
+holidays left out. The page shows the median as **working days** (8 open hours
+= 1 working day), and "waited over a working day" means more than 8 open hours.
+`tools/prep_inputs.py` sets this (`OPEN`, `CLOSE`). The earlier "working days
+only" figure still counted overnight hours, so a ticket answered the next
+afternoon showed as ~28h. Nov 30–Dec 4: 1.2 working days, 84 of 117 over one.
