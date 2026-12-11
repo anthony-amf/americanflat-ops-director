@@ -237,10 +237,19 @@ if EM:
         vs = f" · same as last week"
     else:
         vs = f" · {'up' if EM['median_h'] > pv else 'down'} from {pv:.1f}h last week"
-    reply_box = (f'<div class="ht"><div class="big">{EM["median_h"]:.1f}h</div><div class="kl">typical first email reply</div>'
-                 f'<div class="ks">Open hours{vs} ({EM["replied"]} emails)</div></div>')
-    over_box = (f'<div class="ht alert"><div class="big">{EM["over_day"]}</div><div class="kl">emails waited over 8 open hours</div>'
-                f'<div class="ks">of the {EM["replied"]} that got a reply</div></div>')
+    if T.get("reply_basis") == "clock" and EM.get("clock_median_h") is not None:
+        cur, pv = EM["clock_median_h"], EM.get("prev_clock_median_h")
+        vs = "" if pv is None else (" · same as last week" if round(cur, 1) == round(pv, 1) else
+                                    f" · {'up' if cur > pv else 'down'} from {pv:.1f}h last week")
+        reply_box = (f'<div class="ht"><div class="big">{cur:.1f}h</div><div class="kl">typical first email reply</div>'
+                     f'<div class="ks">Clock time{vs} ({EM["replied"]} emails)</div></div>')
+        over_box = (f'<div class="ht alert"><div class="big">{EM["clock_over_day"]}</div><div class="kl">emails waited over a day</div>'
+                    f'<div class="ks">of the {EM["replied"]} that got a reply</div></div>')
+    else:
+        reply_box = (f'<div class="ht"><div class="big">{EM["median_h"]:.1f}h</div><div class="kl">typical first email reply</div>'
+                     f'<div class="ks">Open hours{vs} ({EM["replied"]} emails)</div></div>')
+        over_box = (f'<div class="ht alert"><div class="big">{EM["over_day"]}</div><div class="kl">emails waited over 8 open hours</div>'
+                    f'<div class="ks">of the {EM["replied"]} that got a reply</div></div>')
 else:
     reply_box = f'''<div class="ht"><div class="big">{(f"{Z['median_first_reply_h']:.1f}h" if 'median_first_reply_days' in Z else f"{Z['median_first_reply_h']:.0f}h")}</div><div class="kl">{'open hours to first reply' if 'median_first_reply_days' in Z else 'typical first reply'}</div><div class="ks">Median wait for a written reply ({Z['replied']} tickets)</div></div>'''
     over_box = f'''<div class="ht alert"><div class="big">{Z['over_day']}</div><div class="kl">{'waited over 8 open hours' if 'median_first_reply_days' in Z else 'waited over a day'}</div><div class="ks">of the {Z['replied']} that got a reply</div></div>'''
@@ -332,7 +341,7 @@ page1 = f"""
 {fixes_html}
 <div class="note">{e(T['fixes_note'])}</div>
 
-<h2>How fast we answered<small>{e(T.get('how_fast_note', 'customer tickets only'))} · {e(Z.get('basis', 'every hour counted'))}</small></h2>
+<h2>How fast we answered<small>{e(T.get('how_fast_note', 'customer tickets only'))} · {e('clock time, every hour counted' if T.get('reply_basis') == 'clock' else Z.get('basis', 'every hour counted'))}</small></h2>
 <div class="how">
 {reply_box}
 {over_box}
@@ -340,7 +349,7 @@ page1 = f"""
 <div class="ht"><div class="big">{len(D)}</div><div class="kl">damage reports, all stores</div><div class="ks">Shopify {len(SD)} · Amazon {len(AD)} · no order {len(OD)}</div></div>
 </div>
 
-<div class="foot"><b>How we count.</b> {len(rows)} tickets came in; {len(cust)} were customers after setting aside {empty} empty missed calls, {spam} spam, {vendor} vendor pitches, {social} social-post comments{f' and {merged} duplicates merged into another ticket' if merged else ''}. A <b>damage report</b> is any customer message reporting damage or a defect ({len(D)}); in {R['reasons'].get('Damaged item',0)} damage was the main reason. <b>Rates</b> are this week's Shopify tickets ÷ Shopify orders placed the two weeks before; Amazon has no order counts yet. <b>Upset</b> = frustrated or angry, read from the tone of the message, not a survey. Reply times come from Zendesk{' for email and the contact form only (chat and phone left out),' if EM else ''}{' and count only open hours (9–5 Eastern, Mon–Fri, holidays left out)' if 'open hours' in Z.get('basis', '') else (' and leave out weekends and holidays' if 'working' in Z.get('basis', '') else ', counting every hour')} and don't include phone callbacks.</div>
+<div class="foot"><b>How we count.</b> {len(rows)} tickets came in; {len(cust)} were customers after setting aside {empty} empty missed calls, {spam} spam, {vendor} vendor pitches, {social} social-post comments{f' and {merged} duplicates merged into another ticket' if merged else ''}. A <b>damage report</b> is any customer message reporting damage or a defect ({len(D)}); in {R['reasons'].get('Damaged item',0)} damage was the main reason. <b>Rates</b> are this week's Shopify tickets ÷ Shopify orders placed the two weeks before; Amazon has no order counts yet. <b>Upset</b> = frustrated or angry, read from the tone of the message, not a survey. Reply times come from Zendesk{' for email and the contact form only (chat and phone left out),' if EM else ''}{' counting every hour on the clock, nights and weekends included,' if T.get('reply_basis') == 'clock' else ' and count only open hours (9–5 Eastern, Mon–Fri, holidays left out)' if 'open hours' in Z.get('basis', '') else (' and leave out weekends and holidays' if 'working' in Z.get('basis', '') else ', counting every hour')} and don't include phone callbacks.</div>
 </div>"""
 
 shop_items, amz_items = dmg_items(SD), dmg_items(AD)

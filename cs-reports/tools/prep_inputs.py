@@ -126,14 +126,21 @@ def email_reply(mon):
             if mins is None:
                 continue
             a = dt.datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")).astimezone(ET)
-            out.append(working_hours(a, a + dt.timedelta(minutes=mins)))
+            out.append((working_hours(a, a + dt.timedelta(minutes=mins)), mins / 60))
     return out
 
 
 em_now, em_prev = email_reply(week), email_reply(week - dt.timedelta(weeks=1))
-email = dict(median_h=round(statistics.median(em_now), 1) if em_now else 0, replied=len(em_now),
-             over_day=sum(h > DAY_H for h in em_now),
-             prev_median_h=round(statistics.median(em_prev), 1) if em_prev else None, prev_replied=len(em_prev))
+def med(v):
+    return round(statistics.median(v), 1) if v else None
+
+
+# open = open hours (Mon-Fri 9-5 Eastern); clock = every hour, nights and weekends included
+email = dict(median_h=med([o for o, c in em_now]) or 0, replied=len(em_now),
+             over_day=sum(o > DAY_H for o, c in em_now),
+             prev_median_h=med([o for o, c in em_prev]), prev_replied=len(em_prev),
+             clock_median_h=med([c for o, c in em_now]), clock_over_day=sum(c > 24 for o, c in em_now),
+             prev_clock_median_h=med([c for o, c in em_prev]))
 
 today = dt.date.today()
 inp.update(

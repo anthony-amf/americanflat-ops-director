@@ -49,3 +49,10 @@ chat is being changed so the bot answers simple questions (where is my order,
 refund status) and complex ones go to email. Don't add a chat reply time back
 until Anthony asks. For the record, Nov 30-Dec 4 chat (only chats a person
 replied to) was 32 open hours, up from 10.3.
+
+Update, same day: Anthony chose **email clock time** for the box
+(`text.reply_basis: "clock"` in inputs.json): every hour counted, nights and
+weekends included, against last week's email clock time. Nov 30-Dec 4: 25.7h,
+down from 27.6h (99 emails); 81 waited over a day. The open-hours figure
+(9.0h vs 8.0h) is still computed in `zendesk.email` if he wants it back.
+Keep `reply_basis: "clock"` in each new week's inputs.json.
