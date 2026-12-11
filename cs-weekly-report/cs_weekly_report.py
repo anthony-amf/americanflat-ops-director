@@ -539,7 +539,9 @@ def keyword_classify(text: str) -> dict:
 # ---------------------------------------------------------------------------
 # Build
 # ---------------------------------------------------------------------------
-def week_bounds(start: str | None) -> tuple[dt.date, dt.date]:
+def week_bounds(start: str | None, weekends: bool = False) -> tuple[dt.date, dt.date]:
+    """Monday through Friday by default (the CS team is closed on weekends);
+    Monday through Sunday with weekends=True. The end date is exclusive."""
     if start:
         d = dt.date.fromisoformat(start)
     else:
@@ -547,7 +549,7 @@ def week_bounds(start: str | None) -> tuple[dt.date, dt.date]:
         d = today - dt.timedelta(days=today.weekday() + 7)  # last week's Monday
     if d.weekday() != 0:
         sys.exit(f"--week-start must be a Monday; {d} is a {d.strftime('%A')}")
-    return d, d + dt.timedelta(days=7)
+    return d, d + dt.timedelta(days=7 if weekends else 5)
 
 
 def build(args) -> None:
@@ -574,7 +576,7 @@ def build(args) -> None:
 
     clf = None if args.no_llm else Classifier()
 
-    start, end = week_bounds(args.week_start)
+    start, end = week_bounds(args.week_start, args.include_weekends)
     week = start.isoformat()
     log(f"Week {start} to {end - dt.timedelta(days=1)}")
 
@@ -725,6 +727,7 @@ def summarize(rows, week, start, end, total_in_week, args, shop_on, llm_on, erro
     return {
         "week_start": week,
         "week_end": (end - dt.timedelta(days=1)).isoformat(),
+        "weekdays_only": (end - start).days == 5,
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "sorting": "claude" if llm_on else "keywords",
         "model": MODEL if llm_on else None,
@@ -806,6 +809,8 @@ def render(s: dict, prev: dict | None, rows: list[dict]) -> str:
     P = prev or {}
     wk = f"{dt.date.fromisoformat(s['week_start']):%b %-d} – {dt.date.fromisoformat(s['week_end']):%b %-d, %Y}"
     L = [f"# Customer service weekly report — {wk}", ""]
+    if s.get("weekdays_only"):
+        L += ["_Monday–Friday only; weekend tickets are left out because the team is closed._", ""]
     if s["limited"]:
         L += [f"> **Test run:** only {s['tickets_processed']} of {s['tickets_in_week']} tickets processed.", ""]
     if s["sorting"] != "claude":
@@ -937,6 +942,8 @@ def main() -> None:
     ap.add_argument("--no-llm", action="store_true", help="sort with keyword rules instead of Claude")
     ap.add_argument("--no-shopify", action="store_true", help="skip Shopify lookups")
     ap.add_argument("--workers", type=int, default=8, help="parallel Claude calls (default 8)")
+    ap.add_argument("--include-weekends", action="store_true",
+                    help="count Saturday and Sunday tickets too (default: Monday-Friday only)")
     build(ap.parse_args())
 
 
