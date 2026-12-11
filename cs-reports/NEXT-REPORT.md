@@ -34,3 +34,7 @@ holidays left out. The page shows the median as **working days** (8 open hours
 `tools/prep_inputs.py` sets this (`OPEN`, `CLOSE`). The earlier "working days
 only" figure still counted overnight hours, so a ticket answered the next
 afternoon showed as ~28h. Nov 30–Dec 4: 1.2 working days, 84 of 117 over one.
+
+Update, same day: Anthony wants it shown **in hours**, not working days. The
+page shows the median in open hours (e.g. "9.6h open hours to first reply")
+and "waited over 8 open hours" (one full working day).
