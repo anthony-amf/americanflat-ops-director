@@ -608,5 +608,110 @@
   "shop": 79,
   "shop_dmg": 24,
   "shop_upset": 18
+ },
+ "2026-11-30": {
+  "base": 1709,
+  "dmg_orders": [
+   [
+    "LX2020BLK1010",
+    "32642",
+    "Streamline Matted Picture Frame 20x20 with 10x10 Mat Black"
+   ],
+   [
+    "WMW2434BLK2030",
+    "32578",
+    "Hudson Picture Frame 24x34 Black with 20x30 mat"
+   ],
+   [
+    "KAF8511LP",
+    "32892",
+    "My Mini Masterpiece Picture Frame Lilac"
+   ],
+   [
+    "KAF8511PNICKEL",
+    "32535",
+    "My Mini Masterpiece Picture Frame Silver"
+   ],
+   [
+    "SIFF1620BLK",
+    "32097",
+    "Fusion Float Picture Frame 16x20 Black"
+   ],
+   [
+    "MW1232BLKNOMAT",
+    "32440",
+    "Signature Unmatted Picture Frame 12x32 Black 1 Pack"
+   ],
+   [
+    "LX2026SLV1114",
+    "31086",
+    "Streamline Matted Picture Frame 20x26 with 11x14 Mat Silver 1-Pack"
+   ],
+   [
+    "LX1620BLK1114",
+    "31755",
+    "Streamline Matted Picture Frame 16x20 with 11x14 Mat Black"
+   ],
+   [
+    "LX1114BLK",
+    "47673",
+    "Streamline Matted Picture Frame 11x14 with 8x10 Mat / Black / 1-Pack"
+   ],
+   [
+    "WB2028BLK1624",
+    "32270",
+    "Epic Matted Poster Frame 20x28 Black (16x24 mat)"
+   ],
+   [
+    "LX2840GLD2436",
+    "33741",
+    "Streamline Matted Picture Frame 28x40 with 24x36 Mat Gold 1-Pack"
+   ],
+   [
+    "WMW1114MAH810",
+    "34627",
+    "Hudson Picture Frame 11x14 Mahogany, matted to 8x10"
+   ],
+   [
+    "GSD2028BLK",
+    "33660",
+    "Soho Deep Picture Frame 20x28 Black"
+   ],
+   [
+    "WMW2228NAOAK1824",
+    "32436",
+    "Hudson Picture Frame 22x28 Natural Oak with 18x24 mat"
+   ],
+   [
+    "ESLFBOWGLD",
+    "33590",
+    "Bow Easel Tabletop Stand; Vintage Gold Photo Ornaments, Set of 3"
+   ],
+   [
+    "MP-PVC-LX-1824-912-BLK-3SET",
+    "32967",
+    "Streamline Matted Picture Frame 18x24 matted to 9x12 Black 3-Pack"
+   ],
+   [
+    "LX2228BLK1824",
+    "32202",
+    "Streamline Matted Picture Frame 22x28 with 18x24 Mat Black"
+   ]
+  ],
+  "reasons": {
+   "Cancel or change order": 28,
+   "Damaged item": 33,
+   "Discount, price or payment": 15,
+   "Missing item or part": 5,
+   "Other": 36,
+   "Product question": 31,
+   "Refund status": 6,
+   "Return or exchange": 16,
+   "Where is my order / tracking": 36,
+   "Wrong item received": 2
+  },
+  "shop": 101,
+  "shop_dmg": 20,
+  "shop_upset": 24
  }
 }

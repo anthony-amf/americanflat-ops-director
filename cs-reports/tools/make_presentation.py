@@ -81,7 +81,14 @@ D = [x for x in cust if x["dmg"]]
 ch = collections.Counter(x["channel"] for x in rows)
 spam = sum(x["is_spam"] == "True" for x in rows)
 social = sum(x["is_social_post"] == "True" and x["is_spam"] != "True" for x in rows)
-empty = sum(x["phone_kind"].startswith("missed") for x in rows)
+# Newer tickets.csv files carry a set_aside column: "Missed call, no voicemail" or
+# "Merged into #N" (a duplicate of another ticket). Older files have no column.
+if rows and "set_aside" in rows[0]:
+    empty = sum(x["set_aside"].startswith("Missed call") for x in rows)
+    merged = sum(x["set_aside"].startswith("Merged") for x in rows)
+else:
+    empty = sum(x["phone_kind"].startswith("missed") for x in rows)
+    merged = 0
 vendor = sum(x["vendor"] and x["is_spam"] != "True" and x["is_social_post"] != "True" for x in rows)
 mood = collections.Counter(x["mood"] for x in cust)
 missing_amz = sum(x["damage_type"] == "missing hardware or parts" for x in AD)
@@ -89,7 +96,7 @@ missing_shop = sum(x["damage_type"] == "missing hardware or parts" for x in SD)
 breakage = ("broken glass or acrylic", "cracked or broken frame", "scratched, chipped or dented frame")
 shop_break = sum(x["damage_type"] in breakage for x in SD)
 Z = INP["zendesk"]
-assert len(cust) + spam + social + empty + vendor == len(rows), "ticket buckets must add up"
+assert len(cust) + spam + social + empty + vendor + merged == len(rows), "ticket buckets must add up"
 assert len(S) + len(A) + len(O) == len(cust)
 
 font = "".join(
@@ -208,7 +215,7 @@ prev_reasons = {REN.get(k, k): v for k, v in prev_reasons.items()}
 json.dump(HIST, open(HIST_PATH, "w"), indent=1, sort_keys=True)
 if FACTS:
     print(json.dumps(dict(
-        week=REPORT, tickets=len(rows), customers=len(cust), spam=spam, social=social, empty_missed_calls=empty, vendor=vendor,
+        week=REPORT, tickets=len(rows), customers=len(cust), spam=spam, social=social, empty_missed_calls=empty, merged=merged, vendor=vendor,
         shopify=len(S), amazon=len(A), no_order=len(O), damage_all=len(D), damage_shopify=len(SD), damage_amazon=len(AD), damage_no_order=len(OD),
         damage_types_shopify=dict(collections.Counter(x["damage_type"] for x in SD)),
         damage_types_amazon=dict(collections.Counter(x["damage_type"] for x in AD)),
@@ -313,7 +320,7 @@ page1 = f"""
 <div class="ht"><div class="big">{len(D)}</div><div class="kl">damage reports, all stores</div><div class="ks">Shopify {len(SD)} · Amazon {len(AD)} · no order {len(OD)}</div></div>
 </div>
 
-<div class="foot"><b>How we count.</b> {len(rows)} tickets came in; {len(cust)} were customers after setting aside {empty} empty missed calls, {spam} spam, {vendor} vendor pitches and {social} social-post comments. A <b>damage report</b> is any customer message reporting damage or a defect ({len(D)}); in {R['reasons'].get('Damaged item',0)} damage was the main reason. <b>Rates</b> are this week's Shopify tickets ÷ Shopify orders placed the two weeks before; Amazon has no order counts yet. <b>Upset</b> = frustrated or angry, read from the tone of the message, not a survey. Reply times come from Zendesk{' and leave out weekends and holidays' if 'working' in Z.get('basis', '') else ', counting every hour'} and don't include phone callbacks.</div>
+<div class="foot"><b>How we count.</b> {len(rows)} tickets came in; {len(cust)} were customers after setting aside {empty} empty missed calls, {spam} spam, {vendor} vendor pitches, {social} social-post comments{f' and {merged} duplicates merged into another ticket' if merged else ''}. A <b>damage report</b> is any customer message reporting damage or a defect ({len(D)}); in {R['reasons'].get('Damaged item',0)} damage was the main reason. <b>Rates</b> are this week's Shopify tickets ÷ Shopify orders placed the two weeks before; Amazon has no order counts yet. <b>Upset</b> = frustrated or angry, read from the tone of the message, not a survey. Reply times come from Zendesk{' and leave out weekends and holidays' if 'working' in Z.get('basis', '') else ', counting every hour'} and don't include phone callbacks.</div>
 </div>"""
 
 shop_items, amz_items = dmg_items(SD), dmg_items(AD)
@@ -324,7 +331,7 @@ page2 = f"""
 <div class="page">
 <div class="rule"><h1>The detail</h1><span class="sub">For the team. Giorgio can stop at page one.</span></div>
 <div class="two">
-<div><h2>Damage is the top reason people write</h2>{bars(reasons, prev_reasons, top=7, hi='Damaged item')}
+<div><h2>{e(T.get('reasons_title') or (reasons[0][0] + ' is the top reason people write'))}</h2>{bars(reasons, prev_reasons, top=7, hi='Damaged item')}
 <div class="note" style="margin:5px 0 0">Dotted line is last week. "Other" ({R['reasons'].get('Other',0)}) is {', '.join(f'{v} {k.lower()}' for k, v in other.items())}.</div><h2 style="margin-top:16px">The mood<small>{len(cust)} customers · read from tone, not a survey</small></h2>
 <div class="mood">{''.join(f'<div style="flex:{mood[k]};background:{c}"></div>' for k, c in (('satisfied', BLUE), ('neutral', '#e2e2e2'), ('frustrated', '#9a9a9a'), ('angry', RED)))}</div>
 <div class="ml">{''.join(f'<span><i style="background:{c}"></i>{n} <b>{mood[k]}</b></span>' for k, n, c in (('satisfied','Happy',BLUE),('neutral','Neutral','#e2e2e2'),('frustrated','Frustrated','#9a9a9a'),('angry','Angry',RED)))}</div></div>
@@ -353,7 +360,7 @@ page2 = f"""
 {quotes_html}
 </div>
 
-<div class="foot"><b>Where they bought:</b> Shopify {len(S)}, Amazon {len(A)}, no order given {len(O)} (= {len(cust)} customers). <b>Channels</b> (all {len(rows)} tickets): {ch['email']} email, {ch['chat']} chat, {ch['phone']} phone, {ch['contact form']} contact form, {ch['social']} social. Answered phone calls aren't in Zendesk yet, so phone counts only missed calls. Products: per 100 sold = damage reports ÷ units sold on Shopify in orders placed {e(INP['units_label'])}.</div>
+<div class="foot"><b>Where they bought:</b> Shopify {len(S)}, Amazon {len(A)}, no order given {len(O)} (= {len(cust)} customers). <b>Channels</b> (all {len(rows)} tickets): {ch['email']} email, {ch['chat']} chat, {ch['phone']} phone, {ch['contact form']} contact form, {ch['social']} social. {e(T.get('phone_note', "Answered phone calls aren't in Zendesk yet, so phone counts only missed calls."))} Products: per 100 sold = damage reports ÷ units sold on Shopify in orders placed {e(INP['units_label'])}.</div>
 </div>"""
 
 Path(DEST).write_text(f"<!doctype html><html><head><meta charset='utf-8'><title>CS weekly · {e(INP['range_label'])}</title><style>{css}</style></head><body>{page1}{page2}</body></html>")
