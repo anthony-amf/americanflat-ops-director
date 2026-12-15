@@ -233,8 +233,12 @@ const plan=[
 ];
 document.getElementById('plan').innerHTML=plan.map(([when,items])=>`<div><h3>${when}</h3><ul>${items.map(([w,who])=>`<li>${w}<small>${who}</small></li>`).join('')}</ul></div>`).join('');
 
-const goals=[["Email reply time","10 business hours","1 business day (7 h)"],["Chat replies never seen","30","0"],["People calling twice","15","Under 15 a week"]];
-document.getElementById('goals').innerHTML=goals.map(([k,now,g])=>`<div class="card"><h3>${k}</h3><p>Last week <b>${now}</b></p><p>Goal <b>${g}</b></p></div>`).join('');
+const goals=[
+ ["Email reply time","<b>10</b> business hours. Only <b>11%</b> within 1 business day.","Within <b>1 business day</b>","After the holidays, we can aim for faster: same business day."],
+ ["Chat replies never seen","<b>30</b>","<b>0</b>",""],
+ ["Callers who had to call again","<b>15 of 40</b> missed callers (38%)","Missed calls get a callback the <b>same business day</b>. Fewer than <b>1 in 10</b> callers have to call again.","Proposed. Needs Giorgio's OK. Quo callbacks can't be timed yet."]
+];
+document.getElementById('goals').innerHTML=goals.map(([k,now,g,note])=>`<div class="card"><h3>${k}</h3><p>Last week: ${now}</p><p>Standard: ${g}</p>${note?`<p class="ask">${note}</p>`:''}</div>`).join('');
 }
 </script>
 </body>
