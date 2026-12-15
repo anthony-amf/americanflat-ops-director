@@ -47,7 +47,7 @@ CACHE = HERE / "cache"
 OUT = HERE / "out"
 
 MODEL = "claude-opus-5-5"
-PROMPT_VERSION = "v2"  # bump to force re-sorting every cached ticket
+PROMPT_VERSION = "v3"  # bump to force re-sorting every cached ticket
 MAX_TICKET_CHARS = 30_000  # longer threads keep the first and last parts; flagged in the CSV
 
 # ---------------------------------------------------------------------------
@@ -166,6 +166,26 @@ class Zendesk:
             url, params = d.get("next_page"), None
         if len(out) >= 1000:
             log("WARNING: Zendesk search returned 1,000 tickets, its cap; some may be missing.")
+        return out
+
+    def agent_ids(self) -> set[int]:
+        """Everyone who can answer tickets (agents and admins)."""
+        ids = set()
+        for role in ("agent", "admin"):
+            url, params = f"{self.base}/users.json", {"role": role, "per_page": 100}
+            while url:
+                d = self.get(url, params)
+                ids |= {u["id"] for u in d.get("users", [])}
+                url, params = d.get("next_page"), None
+        return ids
+
+    def emails(self, user_ids: list[int]) -> dict[int, str]:
+        """Requester id -> email on file ("" if none, e.g. an anonymous chat visitor)."""
+        out = {}
+        for i in range(0, len(user_ids), 100):
+            d = self.get(f"{self.base}/users/show_many.json",
+                         {"ids": ",".join(map(str, user_ids[i:i + 100]))})
+            out |= {u["id"]: u.get("email") or "" for u in d.get("users", [])}
         return out
 
     def comments(self, ticket: dict) -> list[dict]:
@@ -435,6 +455,9 @@ Empty if unknown.
 and automated notifications that need no reply.
 - is_social_post: true when this is a public comment on one of our social media posts or \
 ads (praise, emoji, tagging a friend) rather than a support request.
+- chasing: true when the customer says they already reached out (call, voicemail, chat, \
+email or form) and got no answer, couldn't get through, or are still waiting to hear back. \
+False for a first contact, even an impatient one.
 - summary: one plain sentence saying what the customer wants.
 """
 
@@ -449,10 +472,11 @@ SCHEMA = {
         "product_sku": {"type": "string"},
         "is_spam": {"type": "boolean"},
         "is_social_post": {"type": "boolean"},
+        "chasing": {"type": "boolean"},
         "summary": {"type": "string"},
     },
     "required": ["contact_reason", "damage_type", "mood", "customer_quote", "product",
-                 "product_sku", "is_spam", "is_social_post", "summary"],
+                 "product_sku", "is_spam", "is_social_post", "chasing", "summary"],
     "additionalProperties": False,
 }
 
@@ -525,6 +549,10 @@ KEYWORDS = [  # --no-llm fallback only; first match wins
 ]
 
 
+CHASING_RE = (r"no (?:response|reply|answer)|haven.?t heard|not heard back|still waiting|tried (?:calling|to call|to reach)"
+              r"|left (?:a )?(?:message|voicemail)|(?:second|third|several|multiple) (?:time|email|message)|following up|unreachable")
+
+
 def keyword_classify(text: str) -> dict:
     low = text.lower()
     reason = next((r for r, rx in KEYWORDS if re.search(rx, low)), "Other")
@@ -533,7 +561,8 @@ def keyword_classify(text: str) -> dict:
         dmg = ("broken glass or acrylic" if re.search(r"glass|acrylic|plexi", low) else
                "cracked or broken frame" if re.search(r"crack|broke|corner|snap", low) else "other damage")
     return {"contact_reason": reason, "damage_type": dmg, "mood": "neutral", "customer_quote": "",
-            "product": "", "product_sku": "", "is_spam": False, "is_social_post": False, "summary": ""}
+            "product": "", "product_sku": "", "is_spam": False, "is_social_post": False,
+            "chasing": bool(re.search(CHASING_RE, low)), "summary": ""}
 
 
 # ---------------------------------------------------------------------------
@@ -584,6 +613,9 @@ def build(args) -> None:
     if args.limit:
         tickets = tickets[: args.limit]
 
+    agents = zd.agent_ids()
+    emails = zd.emails(sorted({t["requester_id"] for t in tickets if t.get("requester_id")}))
+
     rows = []
     for i, t in enumerate(tickets, 1):
         if i % 25 == 0:
@@ -598,6 +630,9 @@ def build(args) -> None:
             "amazon_orders": find_amazon_orders(text),
             "skus": find_skus(text),
             "merged_into": merged_into(text),
+            "has_email": bool(emails.get(t.get("requester_id"))),
+            "caller": caller_number(text) if ch == "phone" else "",
+            **reply_timing(t, comments, agents),
         })
 
     # Shopify lookups
@@ -658,6 +693,39 @@ def build(args) -> None:
 
     if env("BQ_TABLE"):
         write_bq(rows, week, env("BQ_TABLE"))
+
+
+HUMAN_IN_TRANSCRIPT = re.compile(r"\) Americanflat\s*:")  # a person; the bot is "Americanflat — AI Support:"
+
+
+def _ts(s: str) -> dt.datetime:
+    return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
+
+
+def reply_timing(t: dict, comments: list[dict], agents: set[int]) -> dict:
+    """Hours from ticket creation to the first public reply written by a person (not the
+    AI bot, not an automatic email). Chat replies arrive inside transcripts posted by
+    the system, so those are read for an "Americanflat:" line from a person."""
+    first = None
+    for c in comments:
+        if not c.get("public", True):
+            continue
+        by_agent = c.get("author_id") in agents
+        in_chat = (c.get("via") or {}).get("channel") == "chat_transcript" and \
+            HUMAN_IN_TRANSCRIPT.search(html.unescape(c.get("body") or "").replace("\xa0", " "))
+        if by_agent or in_chat:
+            first = _ts(c["created_at"])
+            break
+    if first is None:
+        return {"first_reply_hours": None}
+    return {"first_reply_hours": round((first - _ts(t["created_at"])).total_seconds() / 3600, 1)}
+
+
+def caller_number(text: str) -> str:
+    """Last 10 digits of the caller's number on a phone ticket ("" if none)."""
+    m = re.search(r"(?:Caller|Call from)\s*:\s*([+\d() .-]{10,})", text)
+    digits = re.sub(r"\D", "", m.group(1)) if m else ""
+    return digits[-10:] if len(digits) >= 10 else ""
 
 
 def merged_into(text: str) -> str:
@@ -754,6 +822,56 @@ def summarize(rows, week, start, end, total_in_week, args, shop_on, llm_on, erro
         "products_identified": sum(prod_src.values()),
         "top_products": products.most_common(10),
         "top_damaged_products": damaged_products.most_common(10),
+        "reach": reachability(rows, real),
+    }
+
+
+def _median(xs):
+    xs = sorted(xs)
+    return round(xs[len(xs) // 2], 1) if xs else None
+
+
+def reachability(rows, real) -> dict:
+    """Can customers reach us? Reply times by channel, chats we can't answer once the
+    customer leaves, repeat callers, and customers chasing an earlier contact."""
+    def not_junk(r):
+        l = r.get("llm") or {}
+        return not set_aside(r) and not l.get("is_spam") and not l.get("is_social_post")
+
+    written = [r for r in rows if r["channel"] in ("email", "contact form") and not_junk(r)]
+    w_hours = [r["first_reply_hours"] for r in written if r["first_reply_hours"] is not None]
+    chats = [r for r in rows if r["channel"] == "chat" and not_junk(r)]
+    c_hours = [r["first_reply_hours"] for r in chats if r["first_reply_hours"] is not None]
+    # One missed call can open two tickets seconds apart (Zendesk's own and Quo's), so
+    # tickets from the same number within 10 minutes count as one call.
+    calls, last = Counter(), {}
+    for r in sorted((r for r in rows if r["channel"] == "phone" and r["caller"]
+                     and r["phone_kind"] in ("missed (no voicemail)", "voicemail")),
+                    key=lambda r: r["ticket"]["created_at"]):
+        t = _ts(r["ticket"]["created_at"])
+        if r["caller"] not in last or (t - last[r["caller"]]).total_seconds() > 600:
+            calls[r["caller"]] += 1
+        last[r["caller"]] = t
+    return {
+        "written": len(written),
+        "written_replied": len(w_hours),
+        "written_median_hours": _median(w_hours),
+        "written_within_24h": sum(h <= 24 for h in w_hours),
+        "written_within_48h": sum(h <= 48 for h in w_hours),
+        "chats": len(chats),
+        "chats_no_email": sum(not r["has_email"] for r in chats),
+        "chats_person_replied": len(c_hours),
+        "chats_median_hours": _median(c_hours),
+        "chats_within_1h": sum(h <= 1 for h in c_hours),
+        # replied by a person more than an hour in, to someone we have no email for:
+        # the reply waits in a chat window they have most likely closed
+        "chats_reply_likely_unseen": sum(1 for r in chats if not r["has_email"]
+                                         and r["first_reply_hours"] is not None and r["first_reply_hours"] > 1),
+        "unanswered_calls": sum(calls.values()),
+        "unanswered_callers": len(calls),
+        "callers_2plus": sum(1 for v in calls.values() if v >= 2),
+        "most_calls_one_caller": max(calls.values(), default=0),
+        "chasing": sum(1 for r in real if r["llm"].get("chasing")),
     }
 
 
@@ -761,7 +879,8 @@ def write_csv(rows, path: Path) -> None:
     cols = ["ticket_id", "created_at", "channel", "phone_kind", "set_aside", "subject", "contact_reason",
             "damage_type", "mood", "is_spam", "is_social_post", "product", "product_sku",
             "product_source", "shopify_orders", "shopify_orders_found", "amazon_orders", "skus",
-            "customer_quote", "summary", "thread_clipped", "url"]
+            "customer_quote", "summary", "first_reply_hours", "has_email", "chasing",
+            "thread_clipped", "url"]
     with path.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
@@ -777,6 +896,8 @@ def write_csv(rows, path: Path) -> None:
                 "shopify_orders": " ".join(r["shopify_orders"]), "shopify_orders_found": " ".join(r["orders_found"]),
                 "amazon_orders": " ".join(r["amazon_orders"]), "skus": " ".join(r["skus"]),
                 "customer_quote": l.get("customer_quote", ""), "summary": l.get("summary", ""),
+                "first_reply_hours": "" if r["first_reply_hours"] is None else r["first_reply_hours"],
+                "has_email": r["has_email"], "chasing": l.get("chasing", ""),
                 "thread_clipped": r.get("clipped", False),
                 "url": f"https://{env('ZENDESK_SUBDOMAIN', default='americanflat')}.zendesk.com/agent/tickets/{t['id']}",
             })
@@ -829,6 +950,37 @@ def render(s: dict, prev: dict | None, rows: list[dict]) -> str:
             L += [f"| {c} | {v} | {delta(v, (P.get('channels') or {}).get(c)) if prev else ''} |"]
     L += ["", f"Phone: {sum(ph.values())} tickets — {ph.get('voicemail', 0)} voicemails (transcripts read), "
                f"{ph.get('missed (no voicemail)', 0)} missed calls with no voicemail, {ph.get('call', 0)} other calls.", ""]
+
+    R = s.get("reach") or {}
+    if R:
+        PR = P.get("reach") or {}
+        def vs(k):
+            return f" ({delta(R[k], PR[k])} vs last week)" if prev and PR.get(k) is not None else ""
+        hrs = lambda h: "–" if h is None else (f"{h:.0f} hours" if h >= 2 else f"{h * 60:.0f} minutes")
+        L += ["## Can customers reach us?", "",
+              "First reply means the first answer written by a person, not the AI bot or an automatic email. "
+              "Times are calendar hours from when the ticket was opened.", "",
+              f"- **Email and contact form:** {R['written']} contacts. {R['written_replied']} have a reply so far; "
+              f"median first reply {hrs(R['written_median_hours'])}, "
+              f"{R['written_within_24h']} answered within 1 day ({pct(R['written_within_24h'], R['written'])}) and "
+              f"{R.get('written_within_48h', 0)} within 2 days ({pct(R.get('written_within_48h', 0), R['written'])})"
+              f"{vs('written_within_48h')}.",
+              f"- **Chat:** {R['chats']} chats. A person replied on {R['chats_person_replied']} "
+              f"(the rest got only the AI bot); median wait for that person {hrs(R['chats_median_hours'])}, "
+              f"{R['chats_within_1h']} within an hour.",
+              f"- **Chat replies customers likely never saw:** {R['chats_reply_likely_unseen']}{vs('chats_reply_likely_unseen')}. "
+              f"{R['chats_no_email']} of {R['chats']} chat customers left no email, so a reply that comes after they "
+              "close the chat window can't reach them.",
+              f"- **Phone:** {R['unanswered_calls']} calls went unanswered (missed or voicemail) from "
+              f"{R['unanswered_callers']} people; {R['callers_2plus']} of them called two or more times"
+              + (f" (one called {R['most_calls_one_caller']} times)" if R['most_calls_one_caller'] >= 3 else "")
+              + f"{vs('callers_2plus')}.",
+              ]
+        if s["sorting"] == "claude":
+            L += [f"- **Chasing us:** {R['chasing']} customers ({pct(R['chasing'], real)}) say they already tried to "
+                  f"reach us and didn't hear back{vs('chasing')}."]
+        L += ["", "Callbacks are made from Quo and aren't visible in Zendesk yet, so this doesn't show how fast "
+                  "missed calls were returned.", ""]
 
     L += ["## Contact reasons", "", "| Reason | Tickets | Share | vs last week |", "|---|---:|---:|---:|"]
     for k, v in sorted(s["reasons"].items(), key=lambda kv: -kv[1]):

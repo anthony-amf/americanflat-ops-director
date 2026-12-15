@@ -91,6 +91,18 @@ threads the first time, then 1–2 minutes of Claude calls.
   customer wrote.
 - **Mood** is Claude's reading of the customer's tone, because Zendesk satisfaction
   surveys are "unoffered" on every ticket.
+- **"Can customers reach us?"** (added 2026-12-15, see `../cx/CX-PLAN-2026-12.md`):
+  - **First reply** is the first public answer written by a person. That means a
+    Zendesk agent, or an "Americanflat:" line inside a chat transcript. The AI bot and
+    automatic emails don't count. It's measured in calendar hours from when the ticket
+    was opened, as of when the report runs.
+  - **Chat replies likely never seen:** a person answered more than an hour after the
+    chat started, and the customer left no email, so the reply sits in a closed chat
+    window.
+  - **Unanswered calls** are missed calls plus voicemails. Tickets from the same number
+    within 10 minutes count as one call, because Zendesk and Quo often both log it.
+  - **Chasing** is Claude's flag for customers who say they already tried to reach us
+    and didn't hear back.
 
 The 11 reasons, the damage types and the moods are lists at the top of the script.
 If you change them, also bump `PROMPT_VERSION` so cached results get sorted again.
@@ -101,3 +113,5 @@ If you change them, also bump `PROMPT_VERSION` so cached results get sorted agai
   joining Quo call transcripts from BigQuery.
 - For tickets with only an Amazon order number, the product comes from what the
   customer wrote.
+- Callbacks are made from Quo, so the report can't yet show how fast missed calls
+  were returned.
