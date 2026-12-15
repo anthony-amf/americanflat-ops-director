@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CX holiday plan</title>
+<meta name="claude:search" content="A one-page customer care plan for the 2026 holiday peak. It shows the decisions needed, last week's reply times, chats answered by a person versus the AI bot, missed calls, what was fixed, who does what and next steps. Clean white page with large numbers and simple bars, like a leadership briefing sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#0f0f0f,#fff);--mute:light-dark(#666,#b3b3b3);--line:light-dark(#e6e6e6,#2a2a2a);--fill:light-dark(#f4f4f4,#1a1a1a);--red:light-dark(#ce0e2d,#ff5a6e);--dark:#0f0f0f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'DM Sans','Inter',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+.dark{background:var(--dark);color:#fff}
+.dark .mute{color:#b3b3b3}
+h1,h2,h3{font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,48px)}
+h2{font-size:clamp(26px,3.4vw,32px);margin-bottom:24px}
+h3{font-size:20px;margin-bottom:8px}
+p{margin:0 0 8px}
+b{font-weight:700}
+.mute{color:var(--mute)}
+.logo{text-align:center;font-weight:700;font-size:28px;letter-spacing:.04em;margin-bottom:28px}
+.lede{font-size:21px;max-width:40ch;margin-top:14px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+.nav a{color:inherit;text-decoration:none;border:1px solid #444;border-radius:999px;padding:8px 16px;font-size:15px}
+.nav a:focus-visible,.nav a:hover{background:#fff;color:#0f0f0f}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--fill);border-radius:16px;padding:24px}
+.big{font-size:clamp(40px,6vw,56px);font-weight:700;line-height:1}
+.red{color:var(--red)}
+.ask{font-size:15px;color:var(--mute);margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+ul.pts{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ul.pts li{font-size:19px;padding-left:28px;position:relative}
+ul.pts li::before{content:"";position:absolute;left:0;top:.55em;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+ul.pts.ok li::before{background:none;border:2px solid var(--ink)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;align-items:center;gap:12px;font-size:15px}
+.bar i{display:block;height:28px;border-radius:4px;background:var(--ink)}
+.bar.hot i{background:var(--red)}
+.bar span:last-child{font-weight:700;text-align:right}
+.split{display:flex;height:56px;border-radius:12px;overflow:hidden;margin:16px 0 12px}
+.split div{display:flex;align-items:center;padding-inline:16px;font-weight:700;white-space:nowrap}
+.split .p{background:var(--ink);color:var(--bg)}
+.split .a{background:var(--line);color:var(--ink)}
+.reply{position:relative;margin-top:12px}
+.reply .bar{grid-template-columns:5em minmax(0,1fr) 3.5em}
+.goal{font-size:14px;color:var(--mute);margin:6px 0 0 calc(5em + 12px)}
+.steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));counter-reset:s}
+.steps div{background:var(--fill);border-radius:12px;padding:18px;font-size:18px}
+.fixed{margin-top:20px;border:2px solid var(--ink);border-radius:12px;padding:18px;font-size:18px}
+.who{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.who .card{display:flex;gap:16px;align-items:flex-start}
+.av{flex:none;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:20px}
+.plan{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.plan ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.plan li{background:var(--fill);border-radius:10px;padding:12px 14px;font-size:16px}
+.plan li small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.track .card p{font-size:16px}
+footer{font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+@media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s}}
+</style>
+</head>
+<body>
+
+<header class="band dark">
+ <div class="in">
+  <div class="logo">americanflat</div>
+  <h1>Holiday customer care: the plan on one page</h1>
+  <p class="lede">Tickets tripled. We have <b>1.25 people</b>. Here is what we need from you, and what is already done.</p>
+  <nav class="nav" aria-label="Sections">
+   <a href="#decisions">Your decisions</a><a href="#problem">Problem</a><a href="#numbers">Last week</a><a href="#calls">Missed calls</a><a href="#lost">Lost chats</a><a href="#done">Done today</a><a href="#team">Who does what</a><a href="#next">Next steps</a><a href="#track">Tracking</a>
+  </nav>
+ </div>
+</header>
+
+<section class="band" id="decisions">
+ <div class="in">
+  <h2>3 decisions for Giorgio and Kent</h2>
+  <div class="grid">
+   <div class="card">
+    <h3>Add extra help?</h3>
+    <p>We have <b>1.25</b>.</p>
+    <p>The peak needs <b class="red">3 to 4</b>.</p>
+    <p class="ask">Option: a temp or an outside chat team until early January.</p>
+   </div>
+   <div class="card">
+    <h3>Which reply promise?</h3>
+    <p><b>1 business day.</b> The auto-reply says this now.</p>
+    <p>Or <b>2</b> over the holidays.</p>
+    <p class="ask">Pick the promise we can keep.</p>
+   </div>
+   <div class="card">
+    <h3>Restart Trustpilot invites?</h3>
+    <p>Invites are <b>off</b> since early December.</p>
+    <p>Old invites went out <b>before orders arrived</b>.</p>
+    <p class="ask">Turn back on only after delivery.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="problem" style="background:var(--fill)">
+ <div class="in">
+  <h2>Tickets went up 3 times since October</h2>
+  <div class="bars" id="trend" aria-label="Tickets per week"></div>
+  <ul class="pts" style="margin-top:28px">
+   <li>Only <b>1.25 people</b> answer customers. Anthony also has other work.</li>
+   <li>Replies take <b>more than a day</b>.</li>
+   <li>Many chat replies <b>never reach</b> the customer.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="numbers">
+ <div class="in">
+  <h2>Last week, only 11% of emails got a reply within 1 business day</h2>
+  <p class="mute">Dec 7 to 13. Business hours only: weekdays, 9 to 4 ET. No weekends or holidays.</p>
+
+  <div class="grid" style="margin-top:20px">
+   <div class="card">
+    <h3>Reply time</h3>
+    <div class="reply bars" id="reply"></div>
+    <p class="goal">Goal: <b>7 hours</b> (1 business day)</p>
+   </div>
+   <div class="card">
+    <h3>98 chats: person vs AI bot</h3>
+    <div class="split" role="img" aria-label="A person answered 61 chats. The AI bot alone answered 37.">
+     <div class="p" style="flex:61">Person 61</div>
+     <div class="a" style="flex:37">AI bot only 37</div>
+    </div>
+    <p class="mute">A person answered 61. The other 37 only got the AI bot.</p>
+   </div>
+  </div>
+
+  <div class="grid" style="margin-top:20px">
+   <div class="card"><div class="big">11%</div><p>of emails got a reply within 1 business day</p></div>
+   <div class="card"><div class="big red">30</div><p>chat replies never seen</p></div>
+   <div class="card"><div class="big red">60</div><p>missed calls, from 40 people</p></div>
+   <div class="card"><div class="big">15</div><p>people called 2 times or more</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="calls" style="background:var(--fill)">
+ <div class="in">
+  <h2>Calls get missed because we're already on a call</h2>
+  <div class="steps">
+   <div>Calls ring <b>one person</b>.</div>
+   <div>That person is <b>on a live call</b>.</div>
+   <div>The next caller gets <b>voicemail</b>.</div>
+  </div>
+  <div class="fixed"><b>Fix:</b> callback only. No one is on live calls, so no one gets voicemail because the line is busy.</div>
+  <p class="mute" style="margin-top:14px">We can't count this exactly. Zendesk can't see calls taken in Quo. Zendesk alone shows 5 since Nov 30.</p>
+ </div>
+</section>
+
+<section class="band" id="lost">
+ <div class="in">
+  <h2>The chat glitch: why replies got lost</h2>
+  <div class="steps">
+   <div>Most chat customers leave <b>no email</b>.</div>
+   <div>They <b>close</b> the chat.</div>
+   <div>Our late reply has <b>nowhere to go</b>.</div>
+  </div>
+  <div class="fixed"><b>Fixed today, Dec 15.</b> Chat now asks for an email first. Replies reach the customer even after they close the chat. Tested on ticket 49184.</div>
+ </div>
+</section>
+
+<section class="band" id="done" style="background:var(--fill)">
+ <div class="in">
+  <h2>Done today</h2>
+  <ul class="pts ok">
+   <li>Auto-reply promises an answer in <b>1 business day</b>.</li>
+   <li>Extra after-hours email is <b>off</b>.</li>
+   <li>Hours match across Zendesk, but say <b>10:30 to 5:30</b>, not 9 to 4.</li>
+   <li>Late-order tickets go <b>to the top</b>.</li>
+   <li>Chat asks for an <b>email</b> first.</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="team">
+ <div class="in">
+  <h2>Who does what</h2>
+  <div class="who">
+   <div class="card"><div class="av">D</div><div><h3>Dorien</h3><p>Callbacks and email</p></div></div>
+   <div class="card"><div class="av">A</div><div><h3>Anthony</h3><p>Chat and everything else</p></div></div>
+   <div class="card"><div class="av" aria-hidden="true">&#9742;</div><div><h3>Phone</h3><p>Callback only. <b>No live calls.</b></p></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="next" style="background:var(--fill)">
+ <div class="in">
+  <h2>Next steps</h2>
+  <div class="plan" id="plan"></div>
+ </div>
+</section>
+
+<section class="band track" id="track">
+ <div class="in">
+  <h2>How we track it</h2>
+  <p class="mute">The Friday report checks this every week.</p>
+  <div class="grid" style="margin-top:16px" id="goals"></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in">Source: <a href="https://claude.ai/artifact/J5FgHLpWTWiY1wQpkXHzx2">Anthony's CX plan of action</a>, Dec 15, 2026. Zendesk data.</div>
+</footer>
+
+<script>
+{
+const trend=[["Oct 5",152],["Oct 19",141],["Nov 2",181],["Nov 16",299],["Nov 30",364],["Dec 7",468]];
+const max=Math.max(...trend.map(t=>t[1]));
+document.getElementById('trend').innerHTML=trend.map(([w,n],i)=>`<div class="bar${i==trend.length-1?' hot':''}"><span>Week of ${w}</span><i style="width:${n/max*100}%"></i><span>${n}</span></div>`).join('');
+
+const reply=[["Email",10],["Chat",7]];
+const top=14;
+document.getElementById('reply').innerHTML=reply.map(([k,h])=>`<div class="bar${h>7?' hot':''}"><span>${k}</span><i style="width:${h/top*100}%"></i><span>${h} h</span></div>`).join('');
+
+const plan=[
+ ["Today",[["Post the team update","Anthony"],["New phone greeting","Anthony"],["Answer ticket 49050: order never arrived","Anthony or Dorien"],["Change Zendesk hours to 9 to 4 ET","Anthony"]]],
+ ["This week",[["Fix the phone number in ShipStation emails","Anthony"],["Pick one phone system","Anthony"],["Stuck orders, one by one","John"]]],
+ ["By Jan 2",[["Cut damage and late-order contacts at the source","Ops"]]],
+ ["After holidays",[["Register the text line (1 to 2 weeks)","Anthony"],["Auto-texts for missed calls","Anthony"]]]
+];
+document.getElementById('plan').innerHTML=plan.map(([when,items])=>`<div><h3>${when}</h3><ul>${items.map(([w,who])=>`<li>${w}<small>${who}</small></li>`).join('')}</ul></div>`).join('');
+
+const goals=[["Email reply time","10 business hours","1 business day (7 h)"],["Chat replies never seen","30","0"],["People calling twice","15","Under 15 a week"]];
+document.getElementById('goals').innerHTML=goals.map(([k,now,g])=>`<div class="card"><h3>${k}</h3><p>Last week <b>${now}</b></p><p>Goal <b>${g}</b></p></div>`).join('');
+}
+</script>
+</body>
+</html>

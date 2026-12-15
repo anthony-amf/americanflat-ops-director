@@ -275,6 +275,11 @@ plain string replace will double-insert.
 
 ## Conventions
 
+- **Anything presented to Giorgio uses the one-page visual format** in
+  `cx/templates/` (Anthony, 2026-12-15): decisions first, big numbers,
+  simple bars, short dyslexia-friendly lines, Americanflat brand colours.
+  Publish it as an artifact page.
+
 - **Use plain language with Anthony** (standing preference, 2026-08-06). Skip
   jargon like "DML", "ACL", "principal", "idempotent" — say "database write",
   "permission list", "account", "safe to re-run". Explain what a command does
