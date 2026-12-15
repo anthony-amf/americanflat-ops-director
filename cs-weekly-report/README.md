@@ -94,8 +94,10 @@ threads the first time, then 1–2 minutes of Claude calls.
 - **"Can customers reach us?"** (added 2026-12-15, see `../cx/CX-PLAN-2026-12.md`):
   - **First reply** is the first public answer written by a person. That means a
     Zendesk agent, or an "Americanflat:" line inside a chat transcript. The AI bot and
-    automatic emails don't count. It's measured in calendar hours from when the ticket
-    was opened, as of when the report runs.
+    automatic emails don't count. It's measured in business hours from when the ticket
+    was opened: weekdays 9am to 4pm ET, skipping weekends and the holidays listed in
+    `CS_HOLIDAYS` at the top of the script (add each new year's dates there). One
+    business day is 7 hours. tickets.csv also keeps the plain clock time.
   - **Chat replies likely never seen:** a person answered more than an hour after the
     chat started, and the customer left no email, so the reply sits in a closed chat
     window.

@@ -700,6 +700,37 @@ def build(args) -> None:
 HUMAN_IN_TRANSCRIPT = re.compile(r"\) Americanflat\s*:")  # a person; the bot is "Americanflat — AI Support:"
 
 
+# Customer-service hours: weekdays 9am-4pm Eastern, closed on these holidays.
+# Reply times are counted in these hours only. Add next year's holidays here.
+CS_TZ = "America/New_York"
+CS_OPEN, CS_CLOSE = 9, 16  # 9am to 4pm
+CS_DAY_HOURS = CS_CLOSE - CS_OPEN  # one business day = 7 business hours
+CS_HOLIDAYS = {dt.date.fromisoformat(d) for d in (
+    "2026-01-01", "2026-05-25", "2026-07-03", "2026-09-07", "2026-11-26", "2026-11-27",
+    "2026-12-25", "2027-01-01", "2027-05-31", "2027-07-05", "2027-09-06", "2027-11-25",
+    "2027-11-26", "2027-12-24", "2027-12-31",
+)}
+
+
+def business_hours(start: dt.datetime, end: dt.datetime) -> float:
+    """Hours between two moments that fall inside customer-service hours."""
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo(CS_TZ)
+    start, end = start.astimezone(tz), end.astimezone(tz)
+    if end <= start:
+        return 0.0
+    total, day = 0.0, start.date()
+    while day <= end.date():
+        if day.weekday() < 5 and day not in CS_HOLIDAYS:
+            open_ = dt.datetime.combine(day, dt.time(CS_OPEN), tz)
+            close = dt.datetime.combine(day, dt.time(CS_CLOSE), tz)
+            lo, hi = max(start, open_), min(end, close)
+            if hi > lo:
+                total += (hi - lo).total_seconds() / 3600
+        day += dt.timedelta(days=1)
+    return total
+
+
 def _ts(s: str) -> dt.datetime:
     return dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
@@ -719,8 +750,10 @@ def reply_timing(t: dict, comments: list[dict], agents: set[int]) -> dict:
             first = _ts(c["created_at"])
             break
     if first is None:
-        return {"first_reply_hours": None}
-    return {"first_reply_hours": round((first - _ts(t["created_at"])).total_seconds() / 3600, 1)}
+        return {"first_reply_hours": None, "first_reply_clock_hours": None}
+    opened = _ts(t["created_at"])
+    return {"first_reply_hours": round(business_hours(opened, first), 1),
+            "first_reply_clock_hours": round((first - opened).total_seconds() / 3600, 1)}
 
 
 def caller_number(text: str) -> str:
@@ -859,8 +892,8 @@ def reachability(rows, real) -> dict:
         "written": len(written),
         "written_replied": len(w_hours),
         "written_median_hours": _median(w_hours),
-        "written_within_24h": sum(h <= 24 for h in w_hours),
-        "written_within_48h": sum(h <= 48 for h in w_hours),
+        "written_within_1_day": sum(h <= CS_DAY_HOURS for h in w_hours),
+        "written_within_2_days": sum(h <= 2 * CS_DAY_HOURS for h in w_hours),
         "chats": len(chats),
         "chats_no_email": sum(not r["has_email"] for r in chats),
         "chats_person_replied": len(c_hours),
@@ -869,7 +902,7 @@ def reachability(rows, real) -> dict:
         # replied by a person more than an hour in, to someone we have no email for:
         # the reply waits in a chat window they have most likely closed
         "chats_reply_likely_unseen": sum(1 for r in chats if not r["has_email"]
-                                         and r["first_reply_hours"] is not None and r["first_reply_hours"] > 1),
+                                         and r["first_reply_clock_hours"] is not None and r["first_reply_clock_hours"] > 1),
         "unanswered_calls": sum(calls.values()),
         "unanswered_callers": len(calls),
         "callers_2plus": sum(1 for v in calls.values() if v >= 2),
@@ -882,7 +915,7 @@ def write_csv(rows, path: Path) -> None:
     cols = ["ticket_id", "created_at", "channel", "phone_kind", "set_aside", "subject", "contact_reason",
             "damage_type", "mood", "is_spam", "is_social_post", "product", "product_sku",
             "product_source", "shopify_orders", "shopify_orders_found", "amazon_orders", "skus",
-            "customer_quote", "summary", "first_reply_hours", "has_email", "chasing",
+            "customer_quote", "summary", "first_reply_hours", "first_reply_clock_hours", "has_email", "chasing",
             "thread_clipped", "url"]
     with path.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
@@ -900,6 +933,7 @@ def write_csv(rows, path: Path) -> None:
                 "amazon_orders": " ".join(r["amazon_orders"]), "skus": " ".join(r["skus"]),
                 "customer_quote": l.get("customer_quote", ""), "summary": l.get("summary", ""),
                 "first_reply_hours": "" if r["first_reply_hours"] is None else r["first_reply_hours"],
+                "first_reply_clock_hours": "" if r["first_reply_clock_hours"] is None else r["first_reply_clock_hours"],
                 "has_email": r["has_email"], "chasing": l.get("chasing", ""),
                 "thread_clipped": r.get("clipped", False),
                 "url": f"https://{env('ZENDESK_SUBDOMAIN', default='americanflat')}.zendesk.com/agent/tickets/{t['id']}",
@@ -961,18 +995,19 @@ def render(s: dict, prev: dict | None, rows: list[dict]) -> str:
         PR = P.get("reach") or {}
         def vs(k):
             return f" ({delta(R[k], PR[k])} vs last week)" if prev and PR.get(k) is not None else ""
-        hrs = lambda h: "–" if h is None else (f"{h:.0f} hours" if h >= 2 else f"{h * 60:.0f} minutes")
+        hrs = lambda h: "–" if h is None else (f"{h:.0f} business hours" if h >= 2 else f"{h * 60:.0f} business minutes")
         L += ["## Can customers reach us?", "",
               "First reply means the first answer written by a person, not the AI bot or an automatic email. "
-              "Times are calendar hours from when the ticket was opened.", "",
+              f"Times count business hours only: weekdays {CS_OPEN}am to {CS_CLOSE - 12}pm ET, not weekends or holidays. "
+              f"One business day is {CS_DAY_HOURS} hours.", "",
               f"- **Email and contact form:** {R['written']} contacts. {R['written_replied']} have a reply so far; "
               f"median first reply {hrs(R['written_median_hours'])}, "
-              f"{R['written_within_24h']} answered within 1 day ({pct(R['written_within_24h'], R['written'])}) and "
-              f"{R.get('written_within_48h', 0)} within 2 days ({pct(R.get('written_within_48h', 0), R['written'])})"
-              f"{vs('written_within_48h')}.",
+              f"{R['written_within_1_day']} answered within 1 business day ({pct(R['written_within_1_day'], R['written'])}) and "
+              f"{R['written_within_2_days']} within 2 ({pct(R['written_within_2_days'], R['written'])})"
+              f"{vs('written_within_1_day')}.",
               f"- **Chat:** {R['chats']} chats. A person replied on {R['chats_person_replied']} "
               f"(the rest got only the AI bot); median wait for that person {hrs(R['chats_median_hours'])}, "
-              f"{R['chats_within_1h']} within an hour.",
+              f"{R['chats_within_1h']} within a business hour.",
               f"- **Chat replies customers likely never saw:** {R['chats_reply_likely_unseen']}{vs('chats_reply_likely_unseen')}. "
               f"{R['chats_no_email']} of {R['chats']} chat customers left no email, so a reply that comes after they "
               "close the chat window can't reach them.",
