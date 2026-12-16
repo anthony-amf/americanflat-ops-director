@@ -74,7 +74,7 @@ footer a{color:inherit}
   <h1>Holiday customer care: the plan on one page</h1>
   <p class="lede">Tickets tripled. We have <b>1.25 people</b>. Here is what we need from you, and what is already done.</p>
   <nav class="nav" aria-label="Sections">
-   <a href="#decisions">Your decisions</a><a href="#problem">Problem</a><a href="#numbers">Last week</a><a href="#calls">Missed calls</a><a href="#lost">Lost chats</a><a href="#done">Done today</a><a href="#team">Who does what</a><a href="#next">Next steps</a><a href="#track">Tracking</a>
+   <a href="#decisions">Your decisions</a><a href="#agreed">Agreed</a><a href="#problem">Problem</a><a href="#numbers">Last week</a><a href="#calls">Missed calls</a><a href="#lost">Lost chats</a><a href="#done">Done today</a><a href="#team">Who does what</a><a href="#next">Next steps</a><a href="#track">Tracking</a>
   </nav>
  </div>
 </header>
@@ -101,6 +101,16 @@ footer a{color:inherit}
     <p>Old invites went out <b>before orders arrived</b>.</p>
     <p class="ask">Turn back on only after delivery.</p>
    </div>
+  </div>
+ </div>
+</section>
+
+<section class="band dark" id="agreed">
+ <div class="in">
+  <h2>Agreed with Giorgio, Dec 15</h2>
+  <div class="grid">
+   <div><div class="big">Phone paused</div><p class="mute" style="margin-top:12px">Incoming calls are paused for the holidays. Email and chat come first.</p></div>
+   <div><h3>Fix it upstream</h3><p>Many tickets start with <b>damage</b> and <b>shipping</b>, not customer service.</p><p>We fix them <b>across teams</b>, with Tuukka and Juan.</p></div>
   </div>
  </div>
 </section>
@@ -155,7 +165,7 @@ footer a{color:inherit}
    <div>That person is <b>on a live call</b>.</div>
    <div>The next caller gets <b>voicemail</b>.</div>
   </div>
-  <div class="fixed"><b>Fix:</b> callback only. No one is on live calls, so no one gets voicemail because the line is busy.</div>
+  <div class="fixed"><b>Fix:</b> incoming calls are paused for the holidays. No one is on live calls, so no one gets voicemail because the line is busy.</div>
   <p class="mute" style="margin-top:14px">We can't count this exactly. Zendesk can't see calls taken in Quo. Zendesk alone shows 5 since Nov 30.</p>
  </div>
 </section>
@@ -191,7 +201,7 @@ footer a{color:inherit}
   <div class="who">
    <div class="card"><div class="av">D</div><div><h3>Dorien</h3><p>Callbacks and email</p></div></div>
    <div class="card"><div class="av">A</div><div><h3>Anthony</h3><p>Chat first, then helps with email</p></div></div>
-   <div class="card"><div class="av" aria-hidden="true">&#9742;</div><div><h3>Phone</h3><p>Callback only. <b>No live calls.</b></p></div></div>
+   <div class="card"><div class="av" aria-hidden="true">&#9742;</div><div><h3>Phone</h3><p>Incoming calls <b>paused</b> for the holidays.</p></div></div>
   </div>
  </div>
 </section>
@@ -227,9 +237,9 @@ document.getElementById('reply').innerHTML=reply.map(([k,h])=>`<div class="bar${
 
 const plan=[
  ["Today",[["Post the team update","Anthony"],["New phone greeting","Anthony"],["Answer ticket 49050: order never arrived","Anthony or Dorien"],["Change Zendesk hours to 9 to 4 ET","Anthony"]]],
- ["This week",[["Fix the phone number in ShipStation emails","Anthony"],["Pick one phone system","Anthony"],["Stuck orders, one by one","John"]]],
- ["By Jan 2",[["Cut damage and late-order contacts at the source","Ops"]]],
- ["After holidays",[["Register the text line (1 to 2 weeks)","Anthony"],["Auto-texts for missed calls","Anthony"]]]
+ ["This week",[["Find our weak spots with Claude, from complaints and tickets","Anthony"],["Fix Claude posting replies to Zendesk","Anthony and Kent"],["Ticket breakdown: per day, and how many need a person","Anthony"],["Weekly tracker: % of orders that start a ticket, % damaged","Anthony and Kent"],["Trace each 1-star review to its tickets","Anthony"],["Fix the phone number in ShipStation emails","Anthony"],["Stuck orders, one by one","John"]]],
+ ["With other teams",[["Take the phone number off the site","Tuukka"],["Order lookup for live chats, including print-on-demand","Anthony and Kent, with Tuukka"],["Shipping update emails, so customers don't have to ask","Tuukka and Juan"],["Cut damage at the source, by Jan 2","Ops"]]],
+ ["Jan 4 and after",[["Luminous goes live: orders in one place","Anthony"],["Register the text line (1 to 2 weeks)","Anthony"],["Auto-texts for missed calls","Anthony"]]]
 ];
 document.getElementById('plan').innerHTML=plan.map(([when,items])=>`<div><h3>${when}</h3><ul>${items.map(([w,who])=>`<li>${w}<small>${who}</small></li>`).join('')}</ul></div>`).join('');
 

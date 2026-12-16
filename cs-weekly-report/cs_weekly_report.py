@@ -770,12 +770,19 @@ def merged_into(text: str) -> str:
     return m.group(1) if m else ""
 
 
+# Shopify's own "Order #35239 cancelled – Name" alert lands in Zendesk as a ticket.
+# It is a notification to us, not a customer writing in (40 of them in Dec 7-13).
+SHOPIFY_CANCEL_NOTICE = re.compile(r"^Order #\d+ cancelled\s*[–-]")
+
+
 def set_aside(r: dict) -> str:
     """Why a ticket isn't sent to Claude or counted by reason ("" if it is)."""
     if r.get("merged_into"):
         return f"Merged into #{r['merged_into']}"
     if r["phone_kind"] == "missed (no voicemail)":
         return "Missed call, no voicemail"
+    if SHOPIFY_CANCEL_NOTICE.match(r["ticket"].get("subject") or ""):
+        return "Shopify cancel notice (automatic, not a customer)"
     return ""
 
 
@@ -916,7 +923,7 @@ def write_csv(rows, path: Path) -> None:
             "damage_type", "mood", "is_spam", "is_social_post", "product", "product_sku",
             "product_source", "shopify_orders", "shopify_orders_found", "amazon_orders", "skus",
             "customer_quote", "summary", "first_reply_hours", "first_reply_clock_hours", "has_email", "chasing",
-            "thread_clipped", "url"]
+            "thread_clipped", "requester_id", "url"]
     with path.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=cols)
         w.writeheader()
@@ -936,6 +943,7 @@ def write_csv(rows, path: Path) -> None:
                 "first_reply_clock_hours": "" if r["first_reply_clock_hours"] is None else r["first_reply_clock_hours"],
                 "has_email": r["has_email"], "chasing": l.get("chasing", ""),
                 "thread_clipped": r.get("clipped", False),
+                "requester_id": t.get("requester_id") or "",
                 "url": f"https://{env('ZENDESK_SUBDOMAIN', default='americanflat')}.zendesk.com/agent/tickets/{t['id']}",
             })
 
