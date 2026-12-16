@@ -117,3 +117,23 @@ If you change them, also bump `PROMPT_VERSION` so cached results get sorted agai
   customer wrote.
 - Callbacks are made from Quo, so the report can't yet show how fast missed calls
   were returned.
+
+## Weekly tracker (trend over time)
+
+Giorgio asked (Dec 15) to see customer service over time, like the D2C
+dashboard: what share of orders start a ticket, what share are damaged, and
+whether replies are getting faster.
+
+```bash
+python cs_weekly_report.py --include-weekends      # last full Mon-Sun week
+python cs_trend.py                                 # rebuilds ../cx/cs-weekly-tracker.html
+```
+
+- Counts distinct customers per 100 Shopify orders, so one person writing
+  three times counts once.
+- Weeks must be run with `--include-weekends` (Mon-Sun, same as orders).
+- Order counts live in `orders_per_week.csv`. The report's Shopify app can only
+  see the last 60 days (no `read_all_orders`), so `cs_trend.py` only adds recent
+  weeks and keeps older counts as stored.
+- Published page: https://claude.ai/artifact/4JFkuKYk6aqZd9idcjqjE8
+  (republish the same artifact; don't mint a new one).

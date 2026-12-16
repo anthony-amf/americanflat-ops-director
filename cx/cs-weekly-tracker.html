@@ -24,7 +24,7 @@ p{margin:0 0 8px}
 .mute{color:var(--mute)}
 .logo{text-align:center;font-weight:700;font-size:28px;letter-spacing:.04em;margin-bottom:28px}
 .lede{font-size:21px;max-width:44ch;margin-top:14px}
-.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));margin-top:20px}
 .card{background:var(--fill);border-radius:16px;padding:22px}
 .now{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:8px 0 2px}
 .big{font-size:44px;font-weight:700;line-height:1}
@@ -82,6 +82,7 @@ footer ul{margin:8px 0 0;padding-left:20px}
    <li>Each customer counts once a week, however many times they write.</li>
    <li>Left out: Shopify's automatic cancel notices, merged tickets, missed calls with no voicemail, vendor pitches.</li>
    <li>Contacts include Amazon and Target customers. Orders are Shopify only. So rates run a little high. Read the trend.</li>
+   <li>Customers often write a week or two after they order. So when orders jump, as in late November, the rate dips for a while.</li>
    <li>Topics are sorted by keywords, so some tickets land in the wrong group.</li>
    <li>Source: Zendesk and Shopify, from the weekly customer service report.</li>
   </ul>
@@ -90,7 +91,7 @@ footer ul{margin:8px 0 0;padding-left:20px}
 
 <script>
 {
-const D=[{"week": "2026-10-05", "orders": 506, "contacts": 142, "customers": 138, "customers_per_100": 27.3, "damaged_per_100": 10.7, "wismo_per_100": 0.8, "missing_per_100": 4.2, "email_median_hours": 32.5, "email_within_1_day_pct": 8, "chat_unseen": 0, "callers_again_pct": 4, "sorting": "keywords"}, {"week": "2026-10-12", "orders": 554, "contacts": 139, "customers": 136, "customers_per_100": 24.5, "damaged_per_100": 9.0, "wismo_per_100": 1.3, "missing_per_100": 3.1, "email_median_hours": 31.2, "email_within_1_day_pct": 1, "chat_unseen": 0, "callers_again_pct": 4, "sorting": "keywords"}, {"week": "2026-10-19", "orders": 456, "contacts": 128, "customers": 121, "customers_per_100": 26.5, "damaged_per_100": 11.2, "wismo_per_100": 1.1, "missing_per_100": 2.4, "email_median_hours": 51.8, "email_within_1_day_pct": 2, "chat_unseen": 2, "callers_again_pct": 0, "sorting": "keywords"}, {"week": "2026-10-26", "orders": 604, "contacts": 165, "customers": 147, "customers_per_100": 24.3, "damaged_per_100": 10.3, "wismo_per_100": 1.2, "missing_per_100": 2.2, "email_median_hours": 50.0, "email_within_1_day_pct": 0, "chat_unseen": 11, "callers_again_pct": 9, "sorting": "keywords"}, {"week": "2026-11-02", "orders": 748, "contacts": 174, "customers": 165, "customers_per_100": 22.1, "damaged_per_100": 8.0, "wismo_per_100": 1.5, "missing_per_100": 4.1, "email_median_hours": 7.0, "email_within_1_day_pct": 51, "chat_unseen": 16, "callers_again_pct": null, "sorting": "keywords"}, {"week": "2026-11-09", "orders": 752, "contacts": 228, "customers": 217, "customers_per_100": 28.9, "damaged_per_100": 11.8, "wismo_per_100": 0.8, "missing_per_100": 4.3, "email_median_hours": 4.9, "email_within_1_day_pct": 46, "chat_unseen": 9, "callers_again_pct": null, "sorting": "keywords"}, {"week": "2026-11-16", "orders": 772, "contacts": 249, "customers": 220, "customers_per_100": 28.5, "damaged_per_100": 8.4, "wismo_per_100": 1.4, "missing_per_100": 3.9, "email_median_hours": 7.0, "email_within_1_day_pct": 51, "chat_unseen": 15, "callers_again_pct": 12, "sorting": "keywords"}, {"week": "2026-11-23", "orders": 1333, "contacts": 191, "customers": 175, "customers_per_100": 13.1, "damaged_per_100": 5.1, "wismo_per_100": 1.1, "missing_per_100": 1.9, "email_median_hours": 5.5, "email_within_1_day_pct": 68, "chat_unseen": 15, "callers_again_pct": 15, "sorting": "keywords"}];
+const D=[{"week": "2026-10-05", "orders": 506, "contacts": 142, "customers": 138, "customers_per_100": 27.3, "damaged_per_100": 10.7, "wismo_per_100": 0.8, "missing_per_100": 4.2, "email_median_hours": 32.5, "email_within_1_day_pct": 8, "chat_unseen": 0, "callers_again_pct": 4, "sorting": "keywords"}, {"week": "2026-10-12", "orders": 554, "contacts": 139, "customers": 136, "customers_per_100": 24.5, "damaged_per_100": 9.0, "wismo_per_100": 1.3, "missing_per_100": 3.1, "email_median_hours": 31.2, "email_within_1_day_pct": 1, "chat_unseen": 0, "callers_again_pct": 4, "sorting": "keywords"}, {"week": "2026-10-19", "orders": 456, "contacts": 128, "customers": 121, "customers_per_100": 26.5, "damaged_per_100": 11.2, "wismo_per_100": 1.1, "missing_per_100": 2.4, "email_median_hours": 51.8, "email_within_1_day_pct": 2, "chat_unseen": 2, "callers_again_pct": 0, "sorting": "keywords"}, {"week": "2026-10-26", "orders": 604, "contacts": 165, "customers": 147, "customers_per_100": 24.3, "damaged_per_100": 10.3, "wismo_per_100": 1.2, "missing_per_100": 2.2, "email_median_hours": 50.0, "email_within_1_day_pct": 0, "chat_unseen": 11, "callers_again_pct": 9, "sorting": "keywords"}, {"week": "2026-11-02", "orders": 748, "contacts": 174, "customers": 165, "customers_per_100": 22.1, "damaged_per_100": 8.0, "wismo_per_100": 1.5, "missing_per_100": 4.1, "email_median_hours": 7.0, "email_within_1_day_pct": 51, "chat_unseen": 16, "callers_again_pct": null, "sorting": "keywords"}, {"week": "2026-11-09", "orders": 752, "contacts": 228, "customers": 217, "customers_per_100": 28.9, "damaged_per_100": 11.8, "wismo_per_100": 0.8, "missing_per_100": 4.3, "email_median_hours": 4.9, "email_within_1_day_pct": 46, "chat_unseen": 9, "callers_again_pct": null, "sorting": "keywords"}, {"week": "2026-11-16", "orders": 772, "contacts": 249, "customers": 220, "customers_per_100": 28.5, "damaged_per_100": 8.4, "wismo_per_100": 1.4, "missing_per_100": 3.9, "email_median_hours": 7.0, "email_within_1_day_pct": 51, "chat_unseen": 15, "callers_again_pct": 12, "sorting": "keywords"}, {"week": "2026-11-23", "orders": 1333, "contacts": 191, "customers": 175, "customers_per_100": 13.1, "damaged_per_100": 5.1, "wismo_per_100": 1.1, "missing_per_100": 1.9, "email_median_hours": 5.5, "email_within_1_day_pct": 68, "chat_unseen": 15, "callers_again_pct": 15, "sorting": "keywords"}, {"week": "2026-11-30", "orders": 1795, "contacts": 303, "customers": 276, "customers_per_100": 15.4, "damaged_per_100": 4.5, "wismo_per_100": 1.7, "missing_per_100": 1.2, "email_median_hours": 7.2, "email_within_1_day_pct": 42, "chat_unseen": 14, "callers_again_pct": 12, "sorting": "keywords"}, {"week": "2026-12-07", "orders": 1623, "contacts": 361, "customers": 334, "customers_per_100": 20.6, "damaged_per_100": 7.0, "wismo_per_100": 2.8, "missing_per_100": 2.5, "email_median_hours": 9.9, "email_within_1_day_pct": 13, "chat_unseen": 30, "callers_again_pct": 38, "sorting": "keywords"}];
 const fmtW=w=>new Date(w+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const last=D[D.length-1], prev=D[D.length-2], first=D[0];
 
@@ -117,7 +118,7 @@ const card=([t,k,unit,pct,dp,better,goal])=>{
  const vals=D.map(r=>r[k]);
  const max=Math.max(...vals.filter(v=>v!=null),1);
  const v=last[k], p=prev?prev[k]:null;
- const show=x=>x==null?'–':(+x).toFixed(dp)+(pct?'%':'');
+ const show=x=>x==null?'–':(+x).toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp})+(pct?'%':'');
  let chg='', bad=false;
  if(v!=null&&p!=null&&better!=='none'&&v!==p){
   const up=v>p; bad=(better==='lower')===up;
@@ -129,8 +130,8 @@ const card=([t,k,unit,pct,dp,better,goal])=>{
 for(const id in charts) document.getElementById(id).innerHTML=charts[id].map(card).join('');
 
 if(last){
- document.getElementById('headline').textContent=`${last.customers_per_100} of every 100 orders led to a customer contact last week`;
- document.getElementById('lede').textContent=`Week of ${fmtW(last.week)}: ${last.customers.toLocaleString()} customers from ${last.orders.toLocaleString()} orders. In the week of ${fmtW(first.week)} it was ${first.customers_per_100} per 100.`;
+ document.getElementById('headline').textContent=`About ${Math.round(last.customers_per_100)} of every 100 orders led to a customer contact last week`;
+ document.getElementById('lede').textContent=`Week of ${fmtW(last.week)}: ${last.customers.toLocaleString()} customers from ${last.orders.toLocaleString()} orders. In the week of ${fmtW(first.week)} it was about ${Math.round(first.customers_per_100)} per 100.`;
 }
 }
 </script>

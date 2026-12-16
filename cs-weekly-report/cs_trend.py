@@ -53,10 +53,13 @@ def order_counts(weeks, use_api: bool) -> dict:
             shop = m.Shopify(store, tok, m.env("SHOPIFY_API_VERSION", default="2026-10"))
             for w in weeks:
                 start = dt.date.fromisoformat(w)
+                # Without read_all_orders Shopify only sees the last 60 days; a week that
+                # straddles that line comes back short, so ask only about recent weeks.
+                if start < dt.date.today() - dt.timedelta(days=53):
+                    continue
                 q = f"created_at:>={start} created_at:<{start + dt.timedelta(days=7)}"
                 d = shop.gql("query($q:String!){ordersCount(query:$q,limit:null){count}}", {"q": q})
                 n = (d.get("ordersCount") or {}).get("count") or 0
-                # Without read_all_orders, weeks older than 60 days come back as 0: keep the stored count.
                 if n:
                     stored[w] = n
             ORDERS.write_text("week_start,shopify_orders\n" + "".join(f"{w},{n}\n" for w, n in sorted(stored.items())))
