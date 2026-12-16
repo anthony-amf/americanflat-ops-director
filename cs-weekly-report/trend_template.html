@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer service tracker</title>
+<meta name="claude:search" content="A weekly customer service tracker. Small column charts show, week by week, how many customers contact us per 100 orders, how many report damage, late or missing items, and how fast email and chat are answered. Clean white page with large numbers, like a leadership scorecard or KPI dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#0f0f0f,#fff);--mute:light-dark(#666,#b3b3b3);--line:light-dark(#e6e6e6,#2a2a2a);--fill:light-dark(#f4f4f4,#1a1a1a);--red:light-dark(#ce0e2d,#ff5a6e);--bar:light-dark(#b3b3b3,#4a4a4a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'DM Sans','Inter',system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,5vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1100px;margin:0 auto}
+.dark{background:#0f0f0f;color:#fff}
+.dark .mute{color:#b3b3b3}
+h1,h2,h3{font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(34px,5vw,48px)}
+h2{font-size:clamp(26px,3.4vw,32px);margin-bottom:8px}
+h3{font-size:18px}
+p{margin:0 0 8px}
+.mute{color:var(--mute)}
+.logo{text-align:center;font-weight:700;font-size:28px;letter-spacing:.04em;margin-bottom:28px}
+.lede{font-size:21px;max-width:44ch;margin-top:14px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}
+.card{background:var(--fill);border-radius:16px;padding:22px}
+.now{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:8px 0 2px}
+.big{font-size:44px;font-weight:700;line-height:1}
+.chg{font-size:15px;font-weight:700}
+.chg.bad{color:var(--red)}
+.goal{font-size:14px;color:var(--mute)}
+.cols{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:16px;border-bottom:1px solid var(--line)}
+.cols div{flex:1;background:var(--bar);border-radius:3px 3px 0 0;position:relative;min-height:2px}
+.cols div:last-child{background:var(--ink)}
+.cols div.bad:last-child{background:var(--red)}
+.lbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.note{font-size:15px}
+footer{font-size:14px;color:var(--mute)}
+footer ul{margin:8px 0 0;padding-left:20px}
+</style>
+</head>
+<body>
+
+<header class="band dark">
+ <div class="in">
+  <div class="logo">americanflat</div>
+  <h1 id="headline">Customer service, week by week</h1>
+  <p class="lede" id="lede"></p>
+  <p class="mute" style="margin-top:16px">Monday to Sunday weeks. Updated /*BUILT*/.</p>
+ </div>
+</header>
+
+<section class="band">
+ <div class="in">
+  <h2>Is the problem customer service, or upstream?</h2>
+  <p class="mute">Customers per 100 Shopify orders. Lower is better.</p>
+  <div class="grid" id="up"></div>
+ </div>
+</section>
+
+<section class="band" style="background:var(--fill)">
+ <div class="in">
+  <h2>Are we answering faster?</h2>
+  <p class="mute">Business hours: weekdays, 9 to 4 ET.</p>
+  <div class="grid" id="speed"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>Volume</h2>
+  <div class="grid" id="vol"></div>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="in">
+  <b>How it's counted</b>
+  <ul>
+   <li>Each customer counts once a week, however many times they write.</li>
+   <li>Left out: Shopify's automatic cancel notices, merged tickets, missed calls with no voicemail, vendor pitches.</li>
+   <li>Contacts include Amazon and Target customers. Orders are Shopify only. So rates run a little high. Read the trend.</li>
+   <li>Topics are sorted by keywords, so some tickets land in the wrong group.</li>
+   <li>Source: Zendesk and Shopify, from the weekly customer service report.</li>
+  </ul>
+ </div>
+</footer>
+
+<script>
+{
+const D=/*DATA*/[];
+const fmtW=w=>new Date(w+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const last=D[D.length-1], prev=D[D.length-2], first=D[0];
+
+const charts={
+ up:[
+  ["Customers who contacted us","customers_per_100","per 100 orders",false,1,"lower"],
+  ["Damaged item","damaged_per_100","per 100 orders",false,1,"lower"],
+  ["Where is my order","wismo_per_100","per 100 orders",false,1,"lower"],
+  ["Missing or wrong item","missing_per_100","per 100 orders",false,1,"lower"]
+ ],
+ speed:[
+  ["Email reply time","email_median_hours","business hours (median)",false,0,"lower","Goal: 7 hours (1 business day)"],
+  ["Emails answered within 1 business day","email_within_1_day_pct","%",true,0,"higher","Goal: most of them"],
+  ["Chat replies never seen","chat_unseen","chats",false,0,"lower","Goal: 0. Fixed Dec 15."],
+  ["Missed callers who called again","callers_again_pct","%",true,0,"lower","Goal: fewer than 1 in 10"]
+ ],
+ vol:[
+  ["Shopify orders","orders","orders",false,0,"none"],
+  ["Customers who contacted us","customers","customers",false,0,"none"]
+ ]
+};
+
+const card=([t,k,unit,pct,dp,better,goal])=>{
+ const vals=D.map(r=>r[k]);
+ const max=Math.max(...vals.filter(v=>v!=null),1);
+ const v=last[k], p=prev?prev[k]:null;
+ const show=x=>x==null?'–':(+x).toFixed(dp)+(pct?'%':'');
+ let chg='', bad=false;
+ if(v!=null&&p!=null&&better!=='none'&&v!==p){
+  const up=v>p; bad=(better==='lower')===up;
+  chg=`<span class="chg${bad?' bad':''}">${up?'Up':'Down'} from ${show(p)}</span>`;
+ }
+ const cols=vals.map((x,i)=>`<div class="${bad?'bad':''}" style="height:${x==null?0:x/max*100}%" title="${fmtW(D[i].week)}: ${show(x)}"></div>`).join('');
+ return `<div class="card"><h3>${t}</h3><div class="now"><span class="big">${show(v)}</span><span class="mute">${pct?'':unit}</span>${chg}</div>${goal?`<p class="goal">${goal}</p>`:''}<div class="cols" role="img" aria-label="${t} by week">${cols}</div><div class="lbl"><span>${fmtW(first.week)}</span><span>${fmtW(last.week)}</span></div></div>`;
+};
+for(const id in charts) document.getElementById(id).innerHTML=charts[id].map(card).join('');
+
+if(last){
+ document.getElementById('headline').textContent=`${last.customers_per_100} of every 100 orders led to a customer contact last week`;
+ document.getElementById('lede').textContent=`Week of ${fmtW(last.week)}: ${last.customers.toLocaleString()} customers from ${last.orders.toLocaleString()} orders. In the week of ${fmtW(first.week)} it was ${first.customers_per_100} per 100.`;
+}
+}
+</script>
+</body>
+</html>
