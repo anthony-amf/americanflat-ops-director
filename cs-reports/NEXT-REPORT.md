@@ -65,3 +65,12 @@ own target: **email fully solved within 48 hours of arriving**, out of every
 email we answered (`zendesk.email.solved_2d` / `replied`, last week the same
 way). It replaced the "emails waited over a day" box. Nov 30-Dec 4: 46% (46 of
 99), down from 51% last week; 25 answered emails still unsolved on Dec 11.
+
+## Reply time back to business hours (Anthony, 2026-12-18)
+
+"We only run CX during business hours." The reply-time box now shows **open
+hours** (9–5 Eastern, Mon–Fri, holidays left out): set
+`text.reply_basis: "open"` in each new week's inputs.json. This replaces the
+Dec 11 clock-time choice. Dec 7–11: 12.4h, up from 9.0h (clock time would have
+read 43.7h, because Thursday's 46 and Friday's 32 emails waited over the
+weekend). "Emails solved within 2 days" still counts 48 clock hours.
