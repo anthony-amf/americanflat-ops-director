@@ -26,6 +26,22 @@ from pathlib import Path
 
 BATCH = 15
 
+# Tested on Nov 23-27 (Dec 18): without this note the session called 17 customers
+# upset where the API had called 27, mostly polite complaints marked "neutral".
+MOOD_NOTE = """## Reading mood (match how earlier weeks were labeled)
+
+Read mood from the customer's own words and tone, not from the kind of problem.
+- "neutral": calm questions, and calm, matter-of-fact reports of a problem with a request to fix
+  it ("my frame arrived with a scratch, can I get a replacement?", "I'm missing 2 frames").
+- "frustrated": the customer shows displeasure. Signs: complaining about a wait or delay
+  ("it's been 9 days", "what's the delay?"), chasing an earlier message or a reply they never
+  got, words like disappointed / upset / unacceptable, stressing how bad it is ("completely
+  broken", "busted"), a problem that happened again (replacement also damaged), or worry about
+  a deadline or a gift arriving late.
+- "satisfied" only when their last message clearly thanks or praises AND the issue is settled.
+- "angry" for hostility, outrage (all caps, !!!, ???), threats of a dispute or bad review, or
+  several contacts that went unanswered."""
+
 
 def load_sorter(folder: Path):
     spec = importlib.util.spec_from_file_location("cs_weekly_report", folder / "cs_weekly_report.py")
@@ -121,7 +137,7 @@ def export(cs, args):
             "For every ticket, decide the fields below exactly as these instructions say, then write ONE file\n"
             f"`labels/<batch name>.json`: an object mapping each `key` to its label. Only the fields in the schema;\n"
             "use only the allowed values. Do not skip tickets. Quotes must be copied word for word from a\n"
-            "[Customer] line.\n\n## Instructions (the script's own)\n\n" + cs.SYSTEM_PROMPT +
+            "[Customer] line.\n\n" + MOOD_NOTE + "\n\n## Instructions (the script's own)\n\n" + cs.SYSTEM_PROMPT +
             "\n\n## Schema\n\n```json\n" + json.dumps(cs.SCHEMA, indent=1) + "\n```\n")
     print(json.dumps({"tickets_needing_labels": len(keys), "new_batch_files": n,
                       "batch_dir": str(work / "batches"), "labels_dir": str(work / "labels"),
