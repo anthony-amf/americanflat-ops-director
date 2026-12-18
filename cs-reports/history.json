@@ -713,5 +713,155 @@
   "shop": 101,
   "shop_dmg": 20,
   "shop_upset": 24
+ },
+ "2026-12-07": {
+  "base": 2583,
+  "dmg_orders": [
+   [
+    "SIF2436BLK",
+    "33642",
+    "Fusion Picture Frame 24x36 Black"
+   ],
+   [
+    "LX1620BLK1114",
+    "32948",
+    "Streamline Matted Picture Frame 16x20 with 11x14 Mat Black"
+   ],
+   [
+    "PS1620BLK12162PK",
+    "32971",
+    "Galleria Matted Picture Frame 16x20 with 12x16 mat Black 2 Pack"
+   ],
+   [
+    "WMW2228BLK1824",
+    "33519",
+    "Hudson Picture Frame 22x28 Black 18x24"
+   ],
+   [
+    "LX1216WHT812",
+    "33001",
+    "Streamline Matted Picture Frame 12x16 with 8x12 Mat White"
+   ],
+   [
+    "WMW2024PBRASS1620",
+    "32386",
+    "Hudson Picture Frame 20x24 Gold (16x20 mat)"
+   ],
+   [
+    "LX2020BLK1010",
+    "32642",
+    "Streamline Matted Picture Frame 20x20 with 10x10 Mat Black"
+   ],
+   [
+    "LX2424BLK1114",
+    "34098",
+    "Streamline Matted Picture Frame 24x24 with 11x14 Mat Black"
+   ],
+   [
+    "WMW11514BLK8511",
+    "33167",
+    "Hudson Picture Frame 11.5x14 Black with 8.5x11 mat"
+   ],
+   [
+    "LX1620WHT1216",
+    "33142",
+    "Streamline Matted Picture Frame 16x20 with 12x16 Mat White"
+   ],
+   [
+    "WMW1624NAOAK1218",
+    "34890",
+    "Hudson Picture Frame 16x24 / Natural Oak / 12x18"
+   ],
+   [
+    "LX0810WHTNOMAT",
+    "33700",
+    "Streamline Picture Frame 8x10 White 1-Pack"
+   ],
+   [
+    "WB3040BLKPC",
+    "35851",
+    "Epic Poster Frame 30x40 Black"
+   ],
+   [
+    "WB1824DFBL",
+    "32725",
+    "Hampton Picture Frame 18x24 Turquoise Blue"
+   ],
+   [
+    "PS0909WHT662PK",
+    "33526",
+    "Galleria Matted Picture Frame 9x9 with 6x6 mat White 2 Pack"
+   ],
+   [
+    "PS1620BK5PK",
+    "34124",
+    "Galleria Matted Picture Frame 16x20 Black 5 Pack"
+   ],
+   [
+    "KAF8511WALNUT",
+    "34943",
+    "My Mini Masterpiece Picture Frame Walnut"
+   ],
+   [
+    "WMW1010BLK88",
+    "33992",
+    "Hudson Picture Frame 10x10 Black (8x8 mat)"
+   ],
+   [
+    "OVF1620GLD1114",
+    "33672",
+    "Heirloom Picture Frame 16x20 Gold Ornate vintage frame"
+   ],
+   [
+    "WB3040BLKPC",
+    "35478",
+    "Epic Poster Frame 30x40 Black"
+   ],
+   [
+    "WB1318BLK",
+    "33204",
+    "Epic Poster Frame 13x18 Black"
+   ],
+   [
+    "SIFF1620BLK",
+    "34600",
+    "Fusion Float Picture Frame 16x20 Black"
+   ],
+   [
+    "PFF1620BLK1114",
+    "33629",
+    "Veranda Picture Frame 16x20 Black (11x14 mat)"
+   ],
+   [
+    "WMW2434NAOAK2030",
+    "33739",
+    "Hudson Picture Frame 24x34 / Natural Oak / 20x30"
+   ],
+   [
+    "MP-MDF-WMW-1218-WHITE-1117",
+    "34542",
+    "Hudson Picture Frame 12x18 White 11x17"
+   ],
+   [
+    "DPFSOHO1518BLK101",
+    "34724",
+    "Digital Picture Frame Black"
+   ]
+  ],
+  "reasons": {
+   "Cancel or change order": 22,
+   "Damaged item": 54,
+   "Discount, price or payment": 22,
+   "Missing item or part": 25,
+   "Other": 22,
+   "Product question": 36,
+   "Refund status": 3,
+   "Return or exchange": 16,
+   "Where is my order / tracking": 52,
+   "Wrong item received": 6
+  },
+  "shop": 140,
+  "shop_dmg": 39,
+  "shop_upset": 48
  }
 }

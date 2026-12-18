@@ -86,9 +86,11 @@ social = sum(x["is_social_post"] == "True" and x["is_spam"] != "True" for x in r
 if rows and "set_aside" in rows[0]:
     empty = sum(x["set_aside"].startswith("Missed call") for x in rows)
     merged = sum(x["set_aside"].startswith("Merged") for x in rows)
+    autocancel = sum(x["set_aside"].startswith("Shopify cancel") for x in rows)
 else:
     empty = sum(x["phone_kind"].startswith("missed") for x in rows)
     merged = 0
+    autocancel = 0
 vendor = sum(x["vendor"] and x["is_spam"] != "True" and x["is_social_post"] != "True" for x in rows)
 mood = collections.Counter(x["mood"] for x in cust)
 missing_amz = sum(x["damage_type"] == "missing hardware or parts" for x in AD)
@@ -96,7 +98,7 @@ missing_shop = sum(x["damage_type"] == "missing hardware or parts" for x in SD)
 breakage = ("broken glass or acrylic", "cracked or broken frame", "scratched, chipped or dented frame")
 shop_break = sum(x["damage_type"] in breakage for x in SD)
 Z = INP["zendesk"]
-assert len(cust) + spam + social + empty + vendor + merged == len(rows), "ticket buckets must add up"
+assert len(cust) + spam + social + empty + vendor + merged + autocancel == len(rows), "ticket buckets must add up"
 assert len(S) + len(A) + len(O) == len(cust)
 
 font = "".join(
@@ -215,7 +217,7 @@ prev_reasons = {REN.get(k, k): v for k, v in prev_reasons.items()}
 json.dump(HIST, open(HIST_PATH, "w"), indent=1, sort_keys=True)
 if FACTS:
     print(json.dumps(dict(
-        week=REPORT, tickets=len(rows), customers=len(cust), spam=spam, social=social, empty_missed_calls=empty, merged=merged, vendor=vendor,
+        week=REPORT, tickets=len(rows), customers=len(cust), spam=spam, social=social, empty_missed_calls=empty, merged=merged, autocancel=autocancel, vendor=vendor,
         shopify=len(S), amazon=len(A), no_order=len(O), damage_all=len(D), damage_shopify=len(SD), damage_amazon=len(AD), damage_no_order=len(OD),
         damage_types_shopify=dict(collections.Counter(x["damage_type"] for x in SD)),
         damage_types_amazon=dict(collections.Counter(x["damage_type"] for x in AD)),
@@ -356,7 +358,7 @@ page1 = f"""
 <div class="ht"><div class="big">{len(D)}</div><div class="kl">damage reports, all stores</div><div class="ks">Shopify {len(SD)} · Amazon {len(AD)} · no order {len(OD)}</div></div>
 </div>
 
-<div class="foot"><b>How we count.</b> {len(rows)} tickets came in; {len(cust)} were customers after setting aside {empty} empty missed calls, {spam} spam, {vendor} vendor pitches, {social} social-post comments{f' and {merged} duplicates merged into another ticket' if merged else ''}. A <b>damage report</b> is any customer message reporting damage or a defect ({len(D)}); in {R['reasons'].get('Damaged item',0)} damage was the main reason. <b>Rates</b> are this week's Shopify tickets ÷ Shopify orders placed the two weeks before; Amazon has no order counts yet. <b>Upset</b> = frustrated or angry, read from the tone of the message, not a survey. Reply times come from Zendesk{' for email and the contact form only (chat and phone left out),' if EM else ''}{' counting every hour on the clock, nights and weekends included,' if T.get('reply_basis') == 'clock' else ' and count only open hours (9–5 Eastern, Mon–Fri, holidays left out)' if 'open hours' in Z.get('basis', '') else (' and leave out weekends and holidays' if 'working' in Z.get('basis', '') else ', counting every hour')} and don't include phone callbacks.{' <b>Solved within 2 days</b> = fully solved within 48 hours of arriving, out of every email we answered.' if EM and 'solved_2d' in EM else ''}</div>
+<div class="foot"><b>How we count.</b> {len(rows)} tickets came in; {len(cust)} were customers after setting aside {empty} empty missed calls, {spam} spam, {vendor} vendor pitches, {social} social-post comments{f', {autocancel} automatic Shopify cancellation notices' if autocancel else ''}{f' and {merged} duplicates merged into another ticket' if merged else ''}. A <b>damage report</b> is any customer message reporting damage or a defect ({len(D)}); in {R['reasons'].get('Damaged item',0)} damage was the main reason. <b>Rates</b> are this week's Shopify tickets ÷ Shopify orders placed the two weeks before; Amazon has no order counts yet. <b>Upset</b> = frustrated or angry, read from the tone of the message, not a survey. Reply times come from Zendesk{' for email and the contact form only (chat and phone left out),' if EM else ''}{' counting every hour on the clock, nights and weekends included,' if T.get('reply_basis') == 'clock' else ' and count only open hours (9–5 Eastern, Mon–Fri, holidays left out)' if 'open hours' in Z.get('basis', '') else (' and leave out weekends and holidays' if 'working' in Z.get('basis', '') else ', counting every hour')} and don't include phone callbacks.{' <b>Solved within 2 days</b> = fully solved within 48 hours of arriving, out of every email we answered.' if EM and 'solved_2d' in EM else ''}</div>
 </div>"""
 
 shop_items, amz_items = dmg_items(SD), dmg_items(AD)
