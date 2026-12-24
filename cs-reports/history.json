@@ -863,5 +863,295 @@
   "shop": 140,
   "shop_dmg": 39,
   "shop_upset": 48
+ },
+ "2026-12-14": {
+  "base": 2986,
+  "dmg_orders": [
+   [
+    "VF1218GLD1117",
+    "33268",
+    "Heirloom Picture Frame 12x18 / Gold / Vintage frame"
+   ],
+   [
+    "WMW2024BLK1620",
+    "35200",
+    "Hudson Picture Frame 20x24 Black 16x20"
+   ],
+   [
+    "VF0810BLKGLD57",
+    "35178",
+    "Heirloom Picture Frame 8x10 Black Vintage Gold"
+   ],
+   [
+    "SB1216BLK",
+    "34384",
+    "Silhouette Keepsake Shadow Box 12x16 Black"
+   ],
+   [
+    "SIFF1620BLK",
+    "33633",
+    "Fusion Float Picture Frame 16x20 Black"
+   ],
+   [
+    "WMW2424BLK2020",
+    "28247",
+    "Hudson Picture Frame 24x24 / Black / 20x20"
+   ],
+   [
+    "LX2424BLK1114",
+    "36089",
+    "Streamline Matted Picture Frame 24x24 with 11x14 Mat / Black / 1-Pack"
+   ],
+   [
+    "SIFF1620BLK",
+    "35606",
+    "Fusion Float Picture Frame 16x20 / Black"
+   ],
+   [
+    "MW1216BK812",
+    "34014",
+    "Signature Matted Picture Frame 12x16 with 8x12 mat Black"
+   ],
+   [
+    "PS1216WH9122PK",
+    "35321",
+    "Galleria Matted Picture Frame 12x16 with 9x12 mat / White / 2 Pack"
+   ],
+   [
+    "LX0810BLK",
+    "35094",
+    "Streamline Matted Picture Frame 8x10 with 5x7 Mat / Black / 1-Pack"
+   ],
+   [
+    "WMW2024PBRASS1620",
+    "32386",
+    "Hudson Picture Frame 20x24 Gold 16x20"
+   ],
+   [
+    "LX2222BLKNOMAT",
+    "33197",
+    "Streamline Picture Frame 22x22 Black"
+   ],
+   [
+    "LX1822BLK1418",
+    "31464",
+    "Streamline Matted Picture Frame 18x22 with 14x18 Mat Black"
+   ],
+   [
+    "PS1620BK5PK",
+    "33846",
+    "Galleria Matted Picture Frame 16x20 / Black / 5 Pack"
+   ],
+   [
+    "WMW2228NAOAK1824",
+    "32436",
+    "Hudson Picture Frame 22x28 / Natural Oak / 18x24"
+   ],
+   [
+    "WMW1218BLK1117",
+    "35600",
+    "Hudson Picture Frame 12x18 Black"
+   ],
+   [
+    "LX2020BLK1010",
+    "33910",
+    "Streamline Matted Picture Frame 20x20 with 10x10 Mat / Black / 1-Pack"
+   ],
+   [
+    "WB3040BLKPC",
+    "35185",
+    "Epic Poster Frame 30x40 / Black"
+   ],
+   [
+    "WB2228BLK1824",
+    "33945",
+    "Epic Matted Poster Frame 22x28 / Black / 18x24"
+   ],
+   [
+    "WMW2434MAH2030",
+    "25461",
+    "Hudson Picture Frame 24x34 Mahogany 20x30"
+   ],
+   [
+    "LX1316BLK912",
+    "35053",
+    "Streamline Matted Picture Frame 13x16 with 9x12 Mat / Black / 1-Pack"
+   ],
+   [
+    "GSD2024BLK1620",
+    "35249",
+    "Soho Matted Picture Frame 20x24 Black 16x20"
+   ],
+   [
+    "PS1620BK5PK",
+    "34124",
+    "Galleria Matted Picture Frame 16x20 Black 5 Pack"
+   ],
+   [
+    "DPFSOHO1518BLK101",
+    "34727",
+    "Digital Picture Frame Black"
+   ],
+   [
+    "LX2020BLK1010",
+    "33493",
+    "Streamline Matted Picture Frame 20x20 with 10x10 Mat Black 1-Pack"
+   ],
+   [
+    "WMW1824BLK1218",
+    "32792",
+    "Hudson Picture Frame 18x24 / Black / 12x18"
+   ],
+   [
+    "WMW2434NAOAK2030",
+    "33739",
+    "Hudson Picture Frame 24x34 Natural Oak 20x30"
+   ],
+   [
+    "WMW2434BLK2030",
+    "35352",
+    "Hudson Picture Frame 24x34 / Black / 20x30"
+   ],
+   [
+    "LX1824BLK810BLK",
+    "34838",
+    "Streamline Matted Picture Frame 18x24 with 8x10 Black Mat / Black / 1-Pack"
+   ],
+   [
+    "ALU0810BLK0507",
+    "34309",
+    "Brooklyn Portrait Picture Frame 8x10 / Black"
+   ],
+   [
+    "LX1824BLK",
+    "34420",
+    "Streamline Picture Frame 18x24 / Black / 1-Pack"
+   ],
+   [
+    "VF0810BLKGLD57",
+    "35222",
+    "Heirloom Picture Frame 8x10 Black Vintage Gold"
+   ],
+   [
+    "WMW2434NAOAK2030",
+    "35653",
+    "Hudson Picture Frame 24x34 / Natural Oak / 20x30"
+   ],
+   [
+    "DPFSOHO1518BLK101",
+    "34728",
+    "Digital Picture Frame Black"
+   ],
+   [
+    "MW0810BK",
+    "34431",
+    "Signature Unmatted Picture Frame 8x10 / Black / 1 Pack"
+   ],
+   [
+    "LX1114GLD",
+    "35049",
+    "Streamline Matted Picture Frame 11x14 with 8x10 Mat / Gold / 1-Pack"
+   ],
+   [
+    "WMW2434BLK2030",
+    "34586",
+    "Hudson Picture Frame 24x34 Black with 20x30 mat"
+   ],
+   [
+    "WMW2434BLK2030",
+    "35139",
+    "Hudson Picture Frame 24x34 / Black / 20x30"
+   ],
+   [
+    "WB2436BKPC",
+    "31055",
+    "Epic Poster Frame 24x36 / Black"
+   ],
+   [
+    "WMW2434NAOAK2030",
+    "34637",
+    "Hudson Picture Frame 24x34 / Natural Oak / 20x30"
+   ],
+   [
+    "WMW2632BLK2228",
+    "36222",
+    "Hudson Picture Frame 26x32 / Black / 22x28"
+   ],
+   [
+    "OCFBAM1114GLD810",
+    "34562",
+    "Memento Matted Picture Frame 11x14 Gold Bamboo"
+   ],
+   [
+    "LX1114BLK",
+    "34278",
+    "Streamline Matted Picture Frame 11x14 with 8x10 Mat / Black / 1-Pack"
+   ],
+   [
+    "WB1824BKPC",
+    "32861",
+    "Epic Poster Frame 18x24 / Black"
+   ],
+   [
+    "ESLFBOWGLD",
+    "34815",
+    "Bow Easel Tabletop Stand"
+   ],
+   [
+    "KAF8511PK",
+    "35054",
+    "My Mini Masterpiece Picture Frame Peachy Pink"
+   ],
+   [
+    "WMW2228NAOAK1824",
+    "33995",
+    "Hudson Picture Frame 22x28 / Natural Oak / 18x24"
+   ],
+   [
+    "DPFSOHO1518BLK101",
+    "34483",
+    "Digital Picture Frame Black"
+   ],
+   [
+    "WMW2434NAOAK2030",
+    "35470",
+    "Hudson Picture Frame 24x34 / Natural Oak / 20x30"
+   ],
+   [
+    "WB1722BLKPC",
+    "35969",
+    "Epic Poster Frame 17x22 / Black"
+   ],
+   [
+    "WB1622BLK1218",
+    "34669",
+    "Epic Matted Poster Frame 16x22 / Black / 12x18"
+   ],
+   [
+    "MW0824LWOOD546",
+    "36744",
+    "Signature Matted Engineered Wood Collage Frame 8x24 with 4x6 mat / Light Wood / 5 Opening"
+   ],
+   [
+    "PFF1620SLV1114",
+    "35358",
+    "Veranda Picture Frame 16x20 Silver 11x14"
+   ]
+  ],
+  "reasons": {
+   "Cancel or change order": 30,
+   "Damaged item": 79,
+   "Discount, price or payment": 7,
+   "Missing item or part": 38,
+   "Other": 35,
+   "Product question": 30,
+   "Refund status": 3,
+   "Return or exchange": 20,
+   "Where is my order / tracking": 91,
+   "Wrong item received": 12
+  },
+  "shop": 238,
+  "shop_dmg": 65,
+  "shop_upset": 102
  }
 }
