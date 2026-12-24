@@ -253,6 +253,18 @@ if EM:
                      f'<div class="ks">Open hours{vs} ({EM["replied"]} emails)</div></div>')
         over_box = (f'<div class="ht alert"><div class="big">{EM["over_day"]}</div><div class="kl">emails waited over 8 open hours</div>'
                     f'<div class="ks">of the {EM["replied"]} that got a reply</div></div>')
+    def wl(w):
+        a, b = dt.date.fromisoformat(w["week"]), dt.date.fromisoformat(w["last"])
+        return f"{a:%b} {a.day}–{b.day if a.month == b.month else f'{b:%b} {b.day}'}"
+
+    def by_week(key):
+        """Per-week figures when a report spans weeks, so the tile shows the change (Anthony, 2026-12-24)."""
+        wk = [w for w in EM.get(key, []) if w["total"]]
+        if len(wk) < 2:
+            return None
+        return (" → ".join(f"{w['on'] / w['total'] * 100:.0f}%" for w in wk),
+                " · ".join(f"{wl(w)}: {w['on']} of {w['total']}" for w in wk))
+
     if "solved_2d" in EM and EM["replied"]:
         pct_now = EM["solved_2d"] / EM["replied"] * 100
         pct_prev = EM["prev_solved_2d"] / EM["prev_replied"] * 100 if EM.get("prev_replied") else None
@@ -260,6 +272,10 @@ if EM:
                                           f" · {'up' if pct_now > pct_prev else 'down'} from {pct_prev:.0f}% last week")
         over_box = (f'<div class="ht"><div class="big">{pct_now:.0f}%</div><div class="kl">emails solved within 2 days</div>'
                     f'<div class="ks">{EM["solved_2d"]} of {EM["replied"]}{vs2}</div></div>')
+        sw = by_week("solved_2d_by_week")
+        if sw:
+            over_box = (f'<div class="ht"><div class="big">{sw[0]}</div><div class="kl">emails solved within 2 days</div>'
+                        f'<div class="ks">{sw[1]}</div></div>')
 else:
     reply_box = f'''<div class="ht"><div class="big">{(f"{Z['median_first_reply_h']:.1f}h" if 'median_first_reply_days' in Z else f"{Z['median_first_reply_h']:.0f}h")}</div><div class="kl">{'open hours to first reply' if 'median_first_reply_days' in Z else 'typical first reply'}</div><div class="ks">Median wait for a written reply ({Z['replied']} tickets)</div></div>'''
     over_box = f'''<div class="ht alert"><div class="big">{Z['over_day']}</div><div class="kl">{'waited over 8 open hours' if 'median_first_reply_days' in Z else 'waited over a day'}</div><div class="ks">of the {Z['replied']} that got a reply</div></div>'''
@@ -275,15 +291,10 @@ if EM and "on_target" in EM:
     tgt = "2 business days (holiday target)" if days == [2] else "1 business day" if days == [1] else "1–2 business days (holiday target where it applies)"
     target_box = (f'<div class="ht"><div class="big">{pct_t:.0f}%</div><div class="kl">answered on target</div>'
                   f'<div class="ks">{EM["on_target"]} of {tot} emails within {tgt}{vs_t}</div></div>')
-    wk = [w for w in EM.get("on_target_by_week", []) if w["total"]]
-    if len(wk) > 1:  # a report spanning weeks shows each week, so a bad week and a good one don't blur
-        def wl(w):
-            a, b = dt.date.fromisoformat(w["week"]), dt.date.fromisoformat(w["last"])
-            return f"{a:%b} {a.day}–{b.day if a.month == b.month else f'{b:%b} {b.day}'}"
-        big = " → ".join(f"{w['on'] / w['total'] * 100:.0f}%" for w in wk)
-        parts = " · ".join(f"{wl(w)}: {w['on']} of {w['total']}" for w in wk)
-        target_box = (f'<div class="ht"><div class="big">{big}</div><div class="kl">answered on target</div>'
-                      f'<div class="ks">{parts} emails within {tgt}</div></div>')
+    tw = by_week("on_target_by_week")
+    if tw:  # a report spanning weeks shows each week, so a bad week and a good one don't blur
+        target_box = (f'<div class="ht"><div class="big">{tw[0]}</div><div class="kl">answered on target</div>'
+                      f'<div class="ks">{tw[1]} emails</div></div>')
 else:
     target_box = (f'<div class="ht"><div class="big">{len(D)}</div><div class="kl">damage reports, all stores</div>'
                   f'<div class="ks">Shopify {len(SD)} · Amazon {len(AD)} · no order {len(OD)}</div></div>')

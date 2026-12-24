@@ -185,6 +185,10 @@ email = dict(median_h=med([o for o, c, *_ in em_now]) or 0, replied=len(em_now),
                                      on=sum(o <= tg for o, _, _, tg, d in em_now if d - dt.timedelta(d.weekday()) == w),
                                      total=sum(1 for *_, d in em_now if d - dt.timedelta(d.weekday()) == w)
                                      + sum(1 for d in late_now if d - dt.timedelta(d.weekday()) == w))
+                                for w in sorted({d - dt.timedelta(d.weekday()) for *_, d in em_now})],
+             solved_2d_by_week=[dict(week=str(w), last=str(max(d for *_, d in em_now if d - dt.timedelta(d.weekday()) == w)),
+                                     on=sum(v is not None and v <= 48 for _, _, v, _, d in em_now if d - dt.timedelta(d.weekday()) == w),
+                                     total=sum(1 for *_, d in em_now if d - dt.timedelta(d.weekday()) == w))
                                 for w in sorted({d - dt.timedelta(d.weekday()) for *_, d in em_now})])
 
 today = dt.date.today()
