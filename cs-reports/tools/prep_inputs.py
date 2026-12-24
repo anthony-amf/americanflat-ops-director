@@ -88,15 +88,23 @@ for i in range(0, len(cust), 100):
     ms = {m["ticket_id"]: m for m in d.get("metric_sets", [])}
     for t in d["tickets"]:
         tk[t["id"]] = (t, ms.get(t["id"]))
-hrs, open_no, open_chat = [], 0, 0
+hrs, open_no, open_chat, open_recent = [], 0, 0, 0
+now_et = dt.datetime.now(ET)
 for t, m in tk.values():
     mins = (m or {}).get("reply_time_in_minutes", {}).get("calendar")
     if mins is None:
-        # "still waiting" = New or Open with no reply, matching the Zendesk views. Pending/On-Hold
+        # Unanswered = New or Open with no reply, matching the Zendesk views. Pending/On-Hold
         # are waiting on the customer, and a ticket we opened ourselves (submitter isn't the
         # customer) never gets a first-reply time, so it isn't unanswered. (Anthony, 2026-12-24)
         if t["status"] in ("new", "open") and t["submitter_id"] == t["requester_id"]:
-            open_no += 1; open_chat += t["via"]["channel"] in ("chat", "native_messaging", "messaging", "web_messaging")
+            # Only count it as overdue once it has waited more than 1 business day; younger
+            # ones are still inside the normal reply window, so a mid-day run doesn't make
+            # the team look behind. (Anthony, 2026-12-24)
+            a = dt.datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")).astimezone(ET)
+            if working_hours(a, now_et) > DAY_H:
+                open_no += 1; open_chat += t["via"]["channel"] in ("chat", "native_messaging", "messaging", "web_messaging")
+            else:
+                open_recent += 1
         continue
     a = dt.datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")).astimezone(ET)
     hrs.append(working_hours(a, a + dt.timedelta(minutes=mins)))
@@ -160,7 +168,7 @@ inp.update(
     units_sold=units, units_label=f"{lab(u0)} – {lab(end)}",
     zendesk=dict(median_first_reply_h=round(statistics.median(hrs), 1) if hrs else 0,
                  median_first_reply_days=round(statistics.median(hrs) / DAY_H, 1) if hrs else 0, replied=len(hrs),
-                 over_day=sum(h > DAY_H for h in hrs), open_no_reply=open_no, open_no_reply_chat=open_chat,
-                 as_of=lab(today), basis="open hours only, 9\u20135 Eastern", email=email))
+                 over_day=sum(h > DAY_H for h in hrs), open_no_reply=open_no, open_no_reply_chat=open_chat, open_no_reply_recent=open_recent,
+                 as_of=f"{lab(now_et)}, {now_et:%-I:%M %p} ET", basis="open hours only, 9\u20135 Eastern", email=email))
 json.dump(inp, open(out, "w"), indent=1)
 print(json.dumps({k: v for k, v in inp.items() if k not in ("units_sold", "text")}, indent=1))
