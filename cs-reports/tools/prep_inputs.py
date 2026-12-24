@@ -135,7 +135,7 @@ def email_reply(mon):
         d = s.get(url, params=p, timeout=60).json(); p = None
         ids += [t["id"] for t in d["results"]]
         url = d.get("links", {}).get("next") if d.get("meta", {}).get("has_more") else None
-    out, late = [], 0
+    out, late = [], []
     for i in range(0, len(ids), 100):
         d = s.get("https://americanflat.zendesk.com/api/v2/tickets/show_many.json",
                   params={"ids": ",".join(map(str, ids[i:i + 100])), "include": "metric_sets"}, timeout=60).json()
@@ -151,11 +151,11 @@ def email_reply(mon):
             if mins is None:
                 if (t["status"] in ("new", "open") and t["submitter_id"] == t["requester_id"]
                         and working_hours(a, now_et) > target_h(a)):
-                    late += 1
+                    late.append(a.date())
                 continue
             fr = ((ms.get(t["id"]) or {}).get("full_resolution_time_in_minutes") or {}).get("calendar")
             solved_h = fr / 60 if fr is not None and t["status"] in ("solved", "closed") else None
-            out.append((working_hours(a, a + dt.timedelta(minutes=mins)), mins / 60, solved_h, target_h(a)))
+            out.append((working_hours(a, a + dt.timedelta(minutes=mins)), mins / 60, solved_h, target_h(a), a.date()))
     return out, late
 
 
@@ -172,13 +172,20 @@ email = dict(median_h=med([o for o, c, *_ in em_now]) or 0, replied=len(em_now),
              prev_clock_median_h=med([c for o, c, *_ in em_prev]),
              # solved within 2 days (48 clock hours) of arriving, out of every answered email;
              # Anthony's target, 2026-12-11 (from Andrea's "closed before the SLA" idea)
-             solved_2d=sum(v is not None and v <= 48 for _, _, v, _ in em_now),
-             prev_solved_2d=sum(v is not None and v <= 48 for _, _, v, _ in em_prev),
+             solved_2d=sum(v is not None and v <= 48 for _, _, v, *_ in em_now),
+             prev_solved_2d=sum(v is not None and v <= 48 for _, _, v, *_ in em_prev),
              # answered within the reply target (2 business days in the holiday season, 1 otherwise);
              # unanswered emails already past target count as misses. (Anthony, 2026-12-24)
-             on_target=sum(o <= tg for o, _, _, tg in em_now), late_open=late_now,
-             prev_on_target=sum(o <= tg for o, _, _, tg in em_prev), prev_late_open=late_prev,
-             target_days=sorted({round(tg / DAY_H) for *_, tg in em_now}))
+             on_target=sum(o <= tg for o, _, _, tg, _ in em_now), late_open=len(late_now),
+             prev_on_target=sum(o <= tg for o, _, _, tg, _ in em_prev), prev_late_open=len(late_prev),
+             target_days=sorted({round(tg / DAY_H) for *_, tg, _ in em_now}),
+             # one entry per calendar week (Mon-Sun) the emails arrived in; the page splits the
+             # tile when a report spans more than one week (Anthony, 2026-12-24)
+             on_target_by_week=[dict(week=str(w), last=str(max(d for *_, d in em_now if d - dt.timedelta(d.weekday()) == w)),
+                                     on=sum(o <= tg for o, _, _, tg, d in em_now if d - dt.timedelta(d.weekday()) == w),
+                                     total=sum(1 for *_, d in em_now if d - dt.timedelta(d.weekday()) == w)
+                                     + sum(1 for d in late_now if d - dt.timedelta(d.weekday()) == w))
+                                for w in sorted({d - dt.timedelta(d.weekday()) for *_, d in em_now})])
 
 today = dt.date.today()
 inp.update(

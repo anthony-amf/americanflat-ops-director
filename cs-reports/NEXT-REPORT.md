@@ -93,4 +93,7 @@ as `holiday_seasons`). The target follows the day a ticket arrived.
   measured, so a mid-day run doesn't read as the team being behind.
 - Dec 14–23: 53% on target (149 of 282), 62% the week before; 1 ticket past
   target as of Dec 24, 10:43 AM ET, 16 newer.
+- When a report spans more than one calendar week, the on-target tile shows each week
+  (`on_target_by_week`), e.g. Dec 14–20: 39% → Dec 21–23: 96%, so the backlog week
+  and the recovery don't blur into one number (Anthony, 2026-12-24).
 - The Dec 25 scheduled run was skipped at Anthony's request; it resumes Jan 1.

@@ -13,6 +13,7 @@ script keeps up to date, so only the report week has to be sorted.
 --facts prints the week's counts (for writing the text) and stops.
 """
 import base64, collections, csv, html, json, re, sys
+import datetime as dt
 from pathlib import Path
 
 OUT, INP, DEST = Path(sys.argv[1]), json.load(open(sys.argv[2])), sys.argv[3]
@@ -274,6 +275,15 @@ if EM and "on_target" in EM:
     tgt = "2 business days (holiday target)" if days == [2] else "1 business day" if days == [1] else "1–2 business days (holiday target where it applies)"
     target_box = (f'<div class="ht"><div class="big">{pct_t:.0f}%</div><div class="kl">answered on target</div>'
                   f'<div class="ks">{EM["on_target"]} of {tot} emails within {tgt}{vs_t}</div></div>')
+    wk = [w for w in EM.get("on_target_by_week", []) if w["total"]]
+    if len(wk) > 1:  # a report spanning weeks shows each week, so a bad week and a good one don't blur
+        def wl(w):
+            a, b = dt.date.fromisoformat(w["week"]), dt.date.fromisoformat(w["last"])
+            return f"{a:%b} {a.day}–{b.day if a.month == b.month else f'{b:%b} {b.day}'}"
+        big = " → ".join(f"{w['on'] / w['total'] * 100:.0f}%" for w in wk)
+        parts = " · ".join(f"{wl(w)}: {w['on']} of {w['total']}" for w in wk)
+        target_box = (f'<div class="ht"><div class="big">{big}</div><div class="kl">answered on target</div>'
+                      f'<div class="ks">{parts} emails within {tgt}</div></div>')
 else:
     target_box = (f'<div class="ht"><div class="big">{len(D)}</div><div class="kl">damage reports, all stores</div>'
                   f'<div class="ks">Shopify {len(SD)} · Amazon {len(AD)} · no order {len(OD)}</div></div>')
