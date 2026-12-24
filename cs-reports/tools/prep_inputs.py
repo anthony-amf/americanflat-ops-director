@@ -92,7 +92,10 @@ hrs, open_no, open_chat = [], 0, 0
 for t, m in tk.values():
     mins = (m or {}).get("reply_time_in_minutes", {}).get("calendar")
     if mins is None:
-        if t["status"] in ("new", "open", "pending", "hold"):
+        # "still waiting" = New or Open with no reply, matching the Zendesk views. Pending/On-Hold
+        # are waiting on the customer, and a ticket we opened ourselves (submitter isn't the
+        # customer) never gets a first-reply time, so it isn't unanswered. (Anthony, 2026-12-24)
+        if t["status"] in ("new", "open") and t["submitter_id"] == t["requester_id"]:
             open_no += 1; open_chat += t["via"]["channel"] in ("chat", "native_messaging", "messaging", "web_messaging")
         continue
     a = dt.datetime.fromisoformat(t["created_at"].replace("Z", "+00:00")).astimezone(ET)

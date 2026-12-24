@@ -354,7 +354,7 @@ page1 = f"""
 <div class="how">
 {reply_box}
 {over_box}
-<div class="ht alert"><div class="big">{Z['open_no_reply']}</div><div class="kl">still waiting</div><div class="ks">Open with no reply from us as of {e(Z['as_of'])}, {'all channels' if EM else str(Z['open_no_reply_chat']) + ' of them chats'}</div></div>
+<div class="ht alert"><div class="big">{Z['open_no_reply']}</div><div class="kl">no reply yet</div><div class="ks">New or Open in Zendesk, no reply from us as of {e(Z['as_of'])}, {'all channels' if EM else str(Z['open_no_reply_chat']) + ' of them chats'}</div></div>
 <div class="ht"><div class="big">{len(D)}</div><div class="kl">damage reports, all stores</div><div class="ks">Shopify {len(SD)} · Amazon {len(AD)} · no order {len(OD)}</div></div>
 </div>
 
