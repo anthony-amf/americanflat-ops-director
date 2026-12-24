@@ -263,6 +263,21 @@ else:
     reply_box = f'''<div class="ht"><div class="big">{(f"{Z['median_first_reply_h']:.1f}h" if 'median_first_reply_days' in Z else f"{Z['median_first_reply_h']:.0f}h")}</div><div class="kl">{'open hours to first reply' if 'median_first_reply_days' in Z else 'typical first reply'}</div><div class="ks">Median wait for a written reply ({Z['replied']} tickets)</div></div>'''
     over_box = f'''<div class="ht alert"><div class="big">{Z['over_day']}</div><div class="kl">{'waited over 8 open hours' if 'median_first_reply_days' in Z else 'waited over a day'}</div><div class="ks">of the {Z['replied']} that got a reply</div></div>'''
 
+# Reply target tile (Anthony, 2026-12-24): answered within 2 business days in the holiday
+# season, 1 otherwise. Falls back to the damage total for older inputs without it.
+if EM and "on_target" in EM:
+    tot = EM["replied"] + EM.get("late_open", 0)
+    pct_t = EM["on_target"] / tot * 100 if tot else 0
+    ptot = (EM.get("prev_replied") or 0) + (EM.get("prev_late_open") or 0)
+    vs_t = f" · {EM['prev_on_target'] / ptot * 100:.0f}% last week" if ptot and EM.get("prev_on_target") is not None else ""
+    days = EM.get("target_days") or [1]
+    tgt = "2 business days (holiday target)" if days == [2] else "1 business day" if days == [1] else "1–2 business days (holiday target where it applies)"
+    target_box = (f'<div class="ht"><div class="big">{pct_t:.0f}%</div><div class="kl">answered on target</div>'
+                  f'<div class="ks">{EM["on_target"]} of {tot} emails within {tgt}{vs_t}</div></div>')
+else:
+    target_box = (f'<div class="ht"><div class="big">{len(D)}</div><div class="kl">damage reports, all stores</div>'
+                  f'<div class="ks">Shopify {len(SD)} · Amazon {len(AD)} · no order {len(OD)}</div></div>')
+
 pq = INP["product_questions"]
 other = INP["other_breakdown"]
 
@@ -354,11 +369,11 @@ page1 = f"""
 <div class="how">
 {reply_box}
 {over_box}
-<div class="ht alert"><div class="big">{Z['open_no_reply']}</div><div class="kl">waiting over 1 business day</div><div class="ks">No reply from us as of {e(Z['as_of'])}{'' if Z.get('open_no_reply_recent') is None else f" · {Z['open_no_reply_recent']} newer ones still inside 1 business day"}</div></div>
-<div class="ht"><div class="big">{len(D)}</div><div class="kl">damage reports, all stores</div><div class="ks">Shopify {len(SD)} · Amazon {len(AD)} · no order {len(OD)}</div></div>
+<div class="ht alert"><div class="big">{Z['open_no_reply']}</div><div class="kl">{'past the reply target' if EM and 'on_target' in EM else 'waiting over 1 business day'}</div><div class="ks">No reply from us as of {e(Z['as_of'])}{'' if Z.get('open_no_reply_recent') is None else f" · {Z['open_no_reply_recent']} newer ones still inside it"}</div></div>
+{target_box}
 </div>
 
-<div class="foot"><b>How we count.</b> {len(rows)} tickets came in; {len(cust)} were customers after setting aside {empty} empty missed calls, {spam} spam, {vendor} vendor pitches, {social} social-post comments{f', {autocancel} automatic Shopify cancellation notices' if autocancel else ''}{f' and {merged} duplicates merged into another ticket' if merged else ''}. A <b>damage report</b> is any customer message reporting damage or a defect ({len(D)}); in {R['reasons'].get('Damaged item',0)} damage was the main reason. <b>Rates</b> are this week's Shopify tickets ÷ Shopify orders placed the two weeks before; Amazon has no order counts yet. <b>Upset</b> = frustrated or angry, read from the tone of the message, not a survey. Reply times come from Zendesk{' for email and the contact form only (chat and phone left out),' if EM else ''}{' counting every hour on the clock, nights and weekends included,' if T.get('reply_basis') == 'clock' else ' and count only open hours (9–5 Eastern, Mon–Fri, holidays left out)' if 'open hours' in Z.get('basis', '') else (' and leave out weekends and holidays' if 'working' in Z.get('basis', '') else ', counting every hour')} and don't include phone callbacks.{' <b>Solved within 2 days</b> = fully solved within 48 hours of arriving, out of every email we answered.' if EM and 'solved_2d' in EM else ''}</div>
+<div class="foot"><b>How we count.</b> {len(rows)} tickets came in; {len(cust)} were customers after setting aside {empty} empty missed calls, {spam} spam, {vendor} vendor pitches, {social} social-post comments{f', {autocancel} automatic Shopify cancellation notices' if autocancel else ''}{f' and {merged} duplicates merged into another ticket' if merged else ''}. A <b>damage report</b> is any customer message reporting damage or a defect ({len(D)}); in {R['reasons'].get('Damaged item',0)} damage was the main reason. <b>Rates</b> are this week's Shopify tickets ÷ Shopify orders placed the two weeks before; Amazon has no order counts yet. <b>Upset</b> = frustrated or angry, read from the tone of the message, not a survey. Reply times come from Zendesk{' for email and the contact form only (chat and phone left out),' if EM else ''}{' counting every hour on the clock, nights and weekends included,' if T.get('reply_basis') == 'clock' else ' and count only open hours (9–5 Eastern, Mon–Fri, holidays left out)' if 'open hours' in Z.get('basis', '') else (' and leave out weekends and holidays' if 'working' in Z.get('basis', '') else ', counting every hour')} and don't include phone callbacks.{' <b>Solved within 2 days</b> = fully solved within 48 hours of arriving, out of every email we answered.' if EM and 'solved_2d' in EM else ''}{' <b>On target</b> = first reply within 2 business days for emails that arrive in the holiday season (Dec 7 – Jan 15), 1 business day otherwise; unanswered emails already past target count as misses.' if EM and 'on_target' in EM else ''}</div>
 </div>"""
 
 shop_items, amz_items = dmg_items(SD), dmg_items(AD)

@@ -74,3 +74,23 @@ hours** (9–5 Eastern, Mon–Fri, holidays left out): set
 Dec 11 clock-time choice. Dec 7–11: 12.4h, up from 9.0h (clock time would have
 read 43.7h, because Thursday's 46 and Friday's 32 emails waited over the
 weekend). "Emails solved within 2 days" still counts 48 clock hours.
+
+## Reply target and the waiting tile (Anthony, 2026-12-24)
+
+Goal: **answer everything within 2 business days of arriving during the holiday
+season, and within 1 business day after it.** Season: Mon Dec 7, 2026 – Fri
+Jan 15, 2027 (`SEASONS` in `prep_inputs.py`; add later seasons to inputs.json
+as `holiday_seasons`). The target follows the day a ticket arrived.
+
+- New tile **"answered on target"** (`zendesk.email.on_target`): emails whose
+  first reply came within their target, out of every answered email plus the
+  unanswered ones already past target. It replaced the "damage reports, all
+  stores" tile (that total is still in the footer and on page 2).
+- The red tile is now **"past the reply target"**: New or Open tickets the
+  customer started, with no reply, older than their target. Pending/On-Hold
+  and tickets we opened ourselves are left out (they never get a first-reply
+  time). Newer unanswered ones are shown beside it, with the time it was
+  measured, so a mid-day run doesn't read as the team being behind.
+- Dec 14–23: 53% on target (149 of 282), 62% the week before; 1 ticket past
+  target as of Dec 24, 10:43 AM ET, 16 newer.
+- The Dec 25 scheduled run was skipped at Anthony's request; it resumes Jan 1.
