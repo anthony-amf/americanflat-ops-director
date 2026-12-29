@@ -97,3 +97,16 @@ as `holiday_seasons`). The target follows the day a ticket arrived.
   (`on_target_by_week`), e.g. Dec 14–20: 39% → Dec 21–23: 96%, so the backlog week
   and the recovery don't blur into one number (Anthony, 2026-12-24).
 - The Dec 25 scheduled run was skipped at Anthony's request; it resumes Jan 1.
+
+## Dec 21–28 report and "last week → this week" tiles (Anthony, 2026-12-29)
+
+Built on Tue Dec 29 for Dec 21–28 (Mon–Fri, closed Dec 24–25: 6 business days,
+weekend tickets left out as usual). Sorted in two pieces (week of Dec 21, then
+Dec 28 with `CS_END`) and merged; base orders = base(Dec 21) + 1/5 of base(Dec 28).
+Script: `2026-12-21-to-28/prep_1221_to_28-v2.py`; final inputs `inputs-v5.json`
+(quote 3 swapped to #49691, a missed delivery promise, at Anthony's request).
+
+Both rate tiles ("solved within 2 days", "answered on target") now always show
+**last week → this report**, plus each extra calendar week if a report spans
+weeks; a trailing week with a single weekday folds into the week before.
+Dec 21–28: solved 17% → 42%, on target 37% → 96%, 0 past target.

@@ -1153,5 +1153,260 @@
   "shop": 238,
   "shop_dmg": 65,
   "shop_upset": 102
+ },
+ "2026-12-21": {
+  "base": 2886,
+  "dmg_orders": [
+   [
+    "PHFR28SMALL",
+    "33847",
+    "Black Adjustable Easel Stand 28-Inch Black"
+   ],
+   [
+    "WMW1620BLK1216",
+    "36680",
+    "Hudson Picture Frame 16x20 / Black / 12x16"
+   ],
+   [
+    "LX2840GLD2436",
+    "35959",
+    "Streamline Matted Picture Frame 28x40 with 24x36 Mat / Gold / 1-Pack"
+   ],
+   [
+    "WMW2632BLK2228",
+    "36410",
+    "Hudson Picture Frame 26x32 / Black / 22x28"
+   ],
+   [
+    "LX1422BLKNOMAT",
+    "36557",
+    "Streamline Picture Frame 14x22 / Black / 1-Pack"
+   ],
+   [
+    "WMW2024PBRASS1620",
+    "36521",
+    "Hudson Picture Frame 20x24 Gold with 16x20 mat"
+   ],
+   [
+    "MW1216BK812",
+    "35432",
+    "Signature Matted Picture Frame 12x16 with 8x12 mat / Black / 1-Pack"
+   ],
+   [
+    "LX2828BLK2424",
+    "34484",
+    "Streamline Matted Picture Frame 28x28 with 24x24 Mat / Black / 1-Pack"
+   ],
+   [
+    "LX1010BLK",
+    "33324",
+    "Streamline Matted Picture Frame 10x10 with 8x8 Mat / Black / 1-Pack"
+   ],
+   [
+    "WMW1620PNICKEL1216",
+    "36724",
+    "Hudson Picture Frame 16x20 / Silver / 12x16"
+   ],
+   [
+    "LX1114BLKNOMAT2PK",
+    "36629",
+    "Streamline Picture Frame 11x14 / Black / 2-Pack"
+   ],
+   [
+    "SIFF1620BLK",
+    "36300",
+    "Fusion Float Picture Frame 16x20 / Black"
+   ],
+   [
+    "KAF8511BK",
+    "35887",
+    "My Mini Masterpiece Picture Frame Black"
+   ],
+   [
+    "WMW2228BLK1824",
+    "35994",
+    "Hudson Picture Frame 22x28 / Black / 18x24"
+   ],
+   [
+    "LX1114GLD",
+    "49634",
+    "Streamline Matted Picture Frame 11x14 with 8x10 Mat / Gold / 1-Pack"
+   ],
+   [
+    "PS1620BK5PK",
+    "33454",
+    "Galleria Matted Picture Frame 16x20 / Black / 5 Pack"
+   ],
+   [
+    "MK-PD3-810-WH",
+    "36268",
+    "Signature Matted Picture Frame 8x10 White 1-Pack"
+   ],
+   [
+    "WMW2434NAOAK2030",
+    "33739",
+    "Hudson Picture Frame 24x34 / Natural Oak / 20x30"
+   ],
+   [
+    "LX1114BLK",
+    "35952",
+    "Streamline Matted Picture Frame 11x14 with 8x10 Mat / Black / 1-Pack"
+   ],
+   [
+    "WMW1723BLK1319",
+    "36668",
+    "Hudson Picture Frame 17x23 / Black / 13x19"
+   ],
+   [
+    "WMW1824BLK1218",
+    "35760",
+    "Hudson Picture Frame 18x24 / Black / 12x18"
+   ],
+   [
+    "LX1420BLK1117",
+    "35981",
+    "Streamline Matted Picture Frame 14x20 with 11x17 Mat / Black / 1-Pack"
+   ],
+   [
+    "WMW1620BLK1216",
+    "37487",
+    "Hudson Picture Frame 16x20 / Black / 12x16"
+   ],
+   [
+    "PHFR50LARGE",
+    "35501",
+    "Black Adjustable Easel Stand 50-Inch Black"
+   ],
+   [
+    "WMW2024BLK1620",
+    "34899",
+    "Hudson Picture Frame 20x24 / Black / 16x20"
+   ],
+   [
+    "KAF8511WALNUT",
+    "35145",
+    "My Mini Masterpiece Picture Frame Walnut"
+   ],
+   [
+    "WMW2228BLK1824",
+    "36276",
+    "Hudson Picture Frame 22x28 / Black / 18x24"
+   ],
+   [
+    "MW1236BLK",
+    "37830",
+    "Signature Unmatted Picture Frame 12x36 / Black / 1 Pack"
+   ],
+   [
+    "WB1218WHPC",
+    "33017",
+    "Epic Poster Frame 12x18 / White"
+   ],
+   [
+    "WB2028BLK1624",
+    "36960",
+    "Epic Matted Poster Frame 20x28 Black matted 16x24"
+   ],
+   [
+    "WB2432BLKPC",
+    "36557",
+    "Epic Poster Frame 24x32 Black"
+   ],
+   [
+    "WMW1620BLK1216",
+    "36597",
+    "Hudson Picture Frame 16x20 / Black / 12x16"
+   ],
+   [
+    "WB1622BLK1218",
+    "34669",
+    "Epic Matted Poster Frame 16x22 / Black / 12x18"
+   ],
+   [
+    "WMW2632BLK2228",
+    "36823",
+    "Hudson Picture Frame 26x32 / Black / 22x28"
+   ],
+   [
+    "SIFF1620BLK",
+    "35226",
+    "Fusion Float Picture Frame 16x20 / Black"
+   ],
+   [
+    "PFF1620GLD1114",
+    "36568",
+    "Veranda Picture Frame 16x20 / Gold / 11x14"
+   ],
+   [
+    "WMW1824BLK1218",
+    "36472",
+    "Hudson Picture Frame 18x24 / Black / 12x18"
+   ],
+   [
+    "KAF8511CCP",
+    "32180",
+    "My Mini Masterpiece Picture Frame Light Pink"
+   ],
+   [
+    "MW0911BLKNOMAT",
+    "47633",
+    "Signature Unmatted Picture Frame 9x11 / Black / 1 Pack"
+   ],
+   [
+    "KAF8511OAK",
+    "36611",
+    "My Mini Masterpiece Picture Frame Dark Oak"
+   ],
+   [
+    "WMW2028BLK1624",
+    "36240",
+    "Hudson Picture Frame 20x28 Black with 16x24 mat"
+   ],
+   [
+    "WB1824WHPC",
+    "37424",
+    "Epic Poster Frame 18x24 / White"
+   ],
+   [
+    "LX1824BLK",
+    "37450",
+    "Streamline Picture Frame 18x24 / Black / 1-Pack"
+   ],
+   [
+    "WMW2024BLK1620",
+    "37913",
+    "Hudson Picture Frame 20x24 / Black / 16x20"
+   ],
+   [
+    "MW0820BK446",
+    "37291",
+    "Signature Matted Engineered Wood Collage Frame 8x20 with 4x6 mat / Black / 4 Opening"
+   ],
+   [
+    "SIFF1620BLK",
+    "37844",
+    "Fusion Float Picture Frame 16x20 / Black"
+   ],
+   [
+    "SIFF1620BLK",
+    "37390",
+    "Fusion Float Picture Frame 16x20 / Black"
+   ]
+  ],
+  "reasons": {
+   "Cancel or change order": 15,
+   "Damaged item": 57,
+   "Discount, price or payment": 7,
+   "Missing item or part": 27,
+   "Other": 16,
+   "Product question": 21,
+   "Refund status": 7,
+   "Return or exchange": 22,
+   "Where is my order / tracking": 62,
+   "Wrong item received": 3
+  },
+  "shop": 193,
+  "shop_dmg": 51,
+  "shop_upset": 63
  }
 }

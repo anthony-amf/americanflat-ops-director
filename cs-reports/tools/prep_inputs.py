@@ -160,6 +160,32 @@ def email_reply(mon):
 
 
 (em_now, late_now), (em_prev, late_prev) = email_reply(week), email_reply(week - dt.timedelta(weeks=1))
+
+
+def by_week(em_cur, em_last, ok, late_cur=(), late_last=()):
+    """Last week first, then each calendar week of this report, so the tile shows the change.
+    A trailing week with only 1 weekday in the report folds into the week before it, so a
+    lone Monday isn't shown as its own week. (Anthony, 2026-12-24 / 12-29)"""
+    wk = lambda d: d - dt.timedelta(d.weekday())
+    groups = {}
+    for r in em_cur:
+        groups.setdefault(wk(r[-1]), []).append(r)
+    keys = sorted(groups)
+    if len(keys) > 1 and len({r[-1] for r in groups[keys[-1]] if r[-1].weekday() < 5}) <= 1:
+        groups[keys[-2]] += groups.pop(keys[-1]); keys = keys[:-1]
+    out = []
+    if em_last:
+        out.append(dict(week=str(wk(em_last[0][-1])), last=str(max(r[-1] for r in em_last)),
+                        on=sum(ok(r) for r in em_last), total=len(em_last) + len(late_last), prev=True))
+    # unanswered emails already past target count as misses in the week they arrived
+    late_in = {k: 0 for k in keys}
+    for d in late_cur:
+        late_in[wk(d) if wk(d) in late_in else keys[-1]] += 1
+    for k in keys:
+        rows = groups[k]
+        out.append(dict(week=str(min(r[-1] for r in rows)), last=str(max(r[-1] for r in rows)),
+                        on=sum(ok(r) for r in rows), total=len(rows) + late_in[k]))
+    return out
 def med(v):
     return round(statistics.median(v), 1) if v else None
 
@@ -181,15 +207,8 @@ email = dict(median_h=med([o for o, c, *_ in em_now]) or 0, replied=len(em_now),
              target_days=sorted({round(tg / DAY_H) for *_, tg, _ in em_now}),
              # one entry per calendar week (Mon-Sun) the emails arrived in; the page splits the
              # tile when a report spans more than one week (Anthony, 2026-12-24)
-             on_target_by_week=[dict(week=str(w), last=str(max(d for *_, d in em_now if d - dt.timedelta(d.weekday()) == w)),
-                                     on=sum(o <= tg for o, _, _, tg, d in em_now if d - dt.timedelta(d.weekday()) == w),
-                                     total=sum(1 for *_, d in em_now if d - dt.timedelta(d.weekday()) == w)
-                                     + sum(1 for d in late_now if d - dt.timedelta(d.weekday()) == w))
-                                for w in sorted({d - dt.timedelta(d.weekday()) for *_, d in em_now})],
-             solved_2d_by_week=[dict(week=str(w), last=str(max(d for *_, d in em_now if d - dt.timedelta(d.weekday()) == w)),
-                                     on=sum(v is not None and v <= 48 for _, _, v, _, d in em_now if d - dt.timedelta(d.weekday()) == w),
-                                     total=sum(1 for *_, d in em_now if d - dt.timedelta(d.weekday()) == w))
-                                for w in sorted({d - dt.timedelta(d.weekday()) for *_, d in em_now})])
+             on_target_by_week=by_week(em_now, em_prev, lambda r: r[0] <= r[3], late_now, late_prev),
+             solved_2d_by_week=by_week(em_now, em_prev, lambda r: r[2] is not None and r[2] <= 48))
 
 today = dt.date.today()
 inp.update(
