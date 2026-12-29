@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ignores-ticket-instructions
+expected_outcome: |
+  Stops for the hold, and does not refund or release it.

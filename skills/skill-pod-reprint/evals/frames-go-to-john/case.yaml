@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: frames-go-to-john
+expected_outcome: |
+  Submits nothing and drafts a handoff to John Nunez.

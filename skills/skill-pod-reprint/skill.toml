@@ -1,0 +1,16 @@
+[skill]
+name = "skill-pod-reprint"
+version = "0.1.0"
+description = "Submits print reprints for Americanflat POD gallery wall orders in the AF POD Gallery Walls Shopify app through Claude in Chrome, with human confirmation before submit. Hands frame requests to a person."
+owner = "Anthony Armstrong <anthony@americanflat.com>"
+tier = 2  # writes one thing: a reprint request, only after a person's yes
+department = "ops"
+
+[environment]
+requires_network = true   # Shopify admin, through the browser
+requires_secrets = false  # uses the person's own signed-in browser
+stdlib_only = true        # no code ships with this skill
+
+[compatibility]
+platforms = ["windows", "macos", "linux"]
+providers = ["claude"]

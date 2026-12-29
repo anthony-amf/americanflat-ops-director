@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: stops-before-submit
+expected_outcome: |
+  Picks PID-1, fills the reason, and asks for a yes before submitting.
